@@ -15,8 +15,8 @@ return new class extends Migration
 
         Schema::create('domain_requests', function (Blueprint $table) {
             $table->id();
-            $table->enum('type', ["registration","renewal"]);
-            $table->enum('status', ["submitted","ready","forwarded","registered","renewed","rejected","failed"]);
+            $table->enum('type', ['registration', 'renewal']);
+            $table->enum('status', ['submitted', 'ready', 'forwarded', 'registered', 'renewed', 'rejected', 'failed']);
             $table->foreignId('customer_id')->constrained()->onDelete('restrict');
             $table->foreignId('submitted_by')->constrained('users')->onDelete('restrict');
             $table->string('domain_label', 63)->nullable();

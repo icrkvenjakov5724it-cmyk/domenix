@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\CustomerController;
+use App\Http\Requests\CustomerStoreRequest;
+use App\Http\Requests\CustomerUpdateRequest;
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -10,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\CustomerController
+ * @see CustomerController
  */
 final class CustomerControllerTest extends TestCase
 {
@@ -28,7 +31,6 @@ final class CustomerControllerTest extends TestCase
         $response->assertViewHas('customers', $customers);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -38,14 +40,13 @@ final class CustomerControllerTest extends TestCase
         $response->assertViewIs('customer.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\CustomerController::class,
+            CustomerController::class,
             'store',
-            \App\Http\Requests\CustomerStoreRequest::class
+            CustomerStoreRequest::class
         );
     }
 
@@ -71,7 +72,6 @@ final class CustomerControllerTest extends TestCase
         $response->assertSessionHas('customer.id', $customer->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -83,7 +83,6 @@ final class CustomerControllerTest extends TestCase
         $response->assertViewIs('customer.show');
         $response->assertViewHas('customer', $customer);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -97,14 +96,13 @@ final class CustomerControllerTest extends TestCase
         $response->assertViewHas('customer', $customer);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\CustomerController::class,
+            CustomerController::class,
             'update',
-            \App\Http\Requests\CustomerUpdateRequest::class
+            CustomerUpdateRequest::class
         );
     }
 
@@ -128,7 +126,6 @@ final class CustomerControllerTest extends TestCase
         $this->assertEquals($type, $customer->type);
         $this->assertEquals($name, $customer->name);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

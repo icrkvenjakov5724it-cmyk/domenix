@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\DomainExtensionController;
+use App\Http\Requests\DomainExtensionStoreRequest;
+use App\Http\Requests\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -10,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\DomainExtensionController
+ * @see DomainExtensionController
  */
 final class DomainExtensionControllerTest extends TestCase
 {
@@ -28,7 +31,6 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertViewHas('domainExtensions', $domainExtensions);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -38,14 +40,13 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertViewIs('domainExtension.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\DomainExtensionController::class,
+            DomainExtensionController::class,
             'store',
-            \App\Http\Requests\DomainExtensionStoreRequest::class
+            DomainExtensionStoreRequest::class
         );
     }
 
@@ -71,7 +72,6 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertSessionHas('domainExtension.id', $domainExtension->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -83,7 +83,6 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertViewIs('domainExtension.show');
         $response->assertViewHas('domainExtension', $domainExtension);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -97,14 +96,13 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertViewHas('domainExtension', $domainExtension);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\DomainExtensionController::class,
+            DomainExtensionController::class,
             'update',
-            \App\Http\Requests\DomainExtensionUpdateRequest::class
+            DomainExtensionUpdateRequest::class
         );
     }
 
@@ -128,7 +126,6 @@ final class DomainExtensionControllerTest extends TestCase
         $this->assertEquals($name, $domainExtension->name);
         $this->assertEquals($is_active, $domainExtension->is_active);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void

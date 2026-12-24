@@ -8,10 +8,8 @@ use App\Http\Requests\Api\DomainExtensionUpdateRequest;
 use App\Http\Resources\Api\DomainExtensionCollection;
 use App\Http\Resources\Api\DomainExtensionResource;
 use App\Models\DomainExtension;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
 
 class DomainExtensionController extends Controller
 {

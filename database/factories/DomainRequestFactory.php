@@ -15,8 +15,8 @@ class DomainRequestFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => fake()->randomElement(["registration","renewal"]),
-            'status' => fake()->randomElement(["submitted","ready","forwarded","registered","renewed","rejected","failed"]),
+            'type' => fake()->randomElement(['registration', 'renewal']),
+            'status' => fake()->randomElement(['submitted', 'ready', 'forwarded', 'registered', 'renewed', 'rejected', 'failed']),
             'customer_id' => Customer::factory(),
             'submitted_by' => User::factory(),
             'domain_label' => fake()->regexify('[A-Za-z0-9]{63}'),

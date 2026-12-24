@@ -12,7 +12,7 @@ class CustomerFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => fake()->randomElement(["individual","company"]),
+            'type' => fake()->randomElement(['individual', 'company']),
             'name' => fake()->name(),
         ];
     }

@@ -16,7 +16,7 @@ class RequestPartyFactory extends Factory
         return [
             'domain_request_id' => DomainRequest::factory(),
             'contact_id' => Contact::factory(),
-            'type' => fake()->randomElement(["individual","company"]),
+            'type' => fake()->randomElement(['individual', 'company']),
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'company_name' => fake()->word(),

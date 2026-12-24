@@ -14,7 +14,7 @@ class RequestSnapshotFactory extends Factory
     {
         return [
             'domain_request_id' => DomainRequest::factory(),
-            'kind' => fake()->randomElement(["submitted","sent"]),
+            'kind' => fake()->randomElement(['submitted', 'sent']),
             'payload' => '{}',
             'created_at' => fake()->dateTime(),
         ];

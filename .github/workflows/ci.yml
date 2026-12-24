@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  pint:
+    name: Provera stila (Pint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - name: Composer zavisnosti
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Pint u rezimu provere
+        run: vendor/bin/pint --test
+
+  tests:
+    name: Testovi (PHPUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Composer zavisnosti
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Frontend (Vite build)
+        run: |
+          npm ci
+          npm run build
+      - name: Okruzenje
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Testovi
+        run: php artisan test

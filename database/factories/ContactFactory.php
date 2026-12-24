@@ -15,7 +15,7 @@ class ContactFactory extends Factory
     {
         return [
             'customer_id' => Customer::factory(),
-            'type' => fake()->randomElement(["individual","company"]),
+            'type' => fake()->randomElement(['individual', 'company']),
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'company_name' => fake()->word(),

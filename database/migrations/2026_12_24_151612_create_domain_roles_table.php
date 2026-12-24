@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('domain_roles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('domain_id')->constrained()->cascadeOnDelete();
-            $table->enum('role', ["registrant","admin","tech","billing"]);
+            $table->enum('role', ['registrant', 'admin', 'tech', 'billing']);
             $table->foreignId('contact_id')->constrained()->onDelete('restrict');
             $table->unique(['domain_id', 'role']);
             $table->timestamps();
