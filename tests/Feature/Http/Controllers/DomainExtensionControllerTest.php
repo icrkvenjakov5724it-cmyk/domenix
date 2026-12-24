@@ -67,7 +67,7 @@ final class DomainExtensionControllerTest extends TestCase
         $this->assertCount(1, $domainExtensions);
         $domainExtension = $domainExtensions->first();
 
-        $response->assertRedirect(route('domainExtensions.index'));
+        $response->assertRedirect(route('domain-extensions.index'));
         $response->assertSessionHas('domainExtension.id', $domainExtension->id);
     }
 
@@ -122,7 +122,7 @@ final class DomainExtensionControllerTest extends TestCase
 
         $domainExtension->refresh();
 
-        $response->assertRedirect(route('domainExtensions.index'));
+        $response->assertRedirect(route('domain-extensions.index'));
         $response->assertSessionHas('domainExtension.id', $domainExtension->id);
 
         $this->assertEquals($name, $domainExtension->name);
@@ -137,7 +137,7 @@ final class DomainExtensionControllerTest extends TestCase
 
         $response = $this->delete(route('domain-extensions.destroy', $domainExtension));
 
-        $response->assertRedirect(route('domainExtensions.index'));
+        $response->assertRedirect(route('domain-extensions.index'));
 
         $this->assertModelMissing($domainExtension);
     }

@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class DomainExtensionController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $domainExtensions = DomainExtension::all();
 
@@ -20,47 +20,47 @@ class DomainExtensionController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): View
     {
         return view('domainExtension.create');
     }
 
-    public function store(DomainExtensionStoreRequest $request): Response
+    public function store(DomainExtensionStoreRequest $request): RedirectResponse
     {
         $domainExtension = DomainExtension::create($request->validated());
 
         $request->session()->flash('domainExtension.id', $domainExtension->id);
 
-        return redirect()->route('domainExtensions.index');
+        return redirect()->route('domain-extensions.index');
     }
 
-    public function show(Request $request, DomainExtension $domainExtension): Response
+    public function show(Request $request, DomainExtension $domainExtension): View
     {
         return view('domainExtension.show', [
             'domainExtension' => $domainExtension,
         ]);
     }
 
-    public function edit(Request $request, DomainExtension $domainExtension): Response
+    public function edit(Request $request, DomainExtension $domainExtension): View
     {
         return view('domainExtension.edit', [
             'domainExtension' => $domainExtension,
         ]);
     }
 
-    public function update(DomainExtensionUpdateRequest $request, DomainExtension $domainExtension): Response
+    public function update(DomainExtensionUpdateRequest $request, DomainExtension $domainExtension): RedirectResponse
     {
         $domainExtension->update($request->validated());
 
         $request->session()->flash('domainExtension.id', $domainExtension->id);
 
-        return redirect()->route('domainExtensions.index');
+        return redirect()->route('domain-extensions.index');
     }
 
-    public function destroy(Request $request, DomainExtension $domainExtension): Response
+    public function destroy(Request $request, DomainExtension $domainExtension): RedirectResponse
     {
         $domainExtension->delete();
 
-        return redirect()->route('domainExtensions.index');
+        return redirect()->route('domain-extensions.index');
     }
 }

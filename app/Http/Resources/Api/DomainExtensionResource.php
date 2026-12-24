@@ -17,7 +17,8 @@ class DomainExtensionResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'is_active' => $this->is_active,
-            'domains' => DomainCollection::make($this->whenLoaded('domains')),
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

@@ -54,13 +54,13 @@ final class ContactControllerTest extends TestCase
     public function store_saves_and_redirects(): void
     {
         $customer = Customer::factory()->create();
-        $type = fake()->randomElement(/** enum_attributes **/);
+        $type = fake()->randomElement(['individual', 'company']);
         $first_name = fake()->firstName();
         $last_name = fake()->lastName();
         $street = fake()->streetName();
         $city = fake()->city();
         $postal_code = fake()->postcode();
-        $country = fake()->country();
+        $country = fake()->countryCode();
         $email = fake()->safeEmail();
         $phone = fake()->phoneNumber();
 
@@ -138,13 +138,13 @@ final class ContactControllerTest extends TestCase
     {
         $contact = Contact::factory()->create();
         $customer = Customer::factory()->create();
-        $type = fake()->randomElement(/** enum_attributes **/);
+        $type = fake()->randomElement(['individual', 'company']);
         $first_name = fake()->firstName();
         $last_name = fake()->lastName();
         $street = fake()->streetName();
         $city = fake()->city();
         $postal_code = fake()->postcode();
-        $country = fake()->country();
+        $country = fake()->countryCode();
         $email = fake()->safeEmail();
         $phone = fake()->phoneNumber();
 

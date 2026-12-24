@@ -23,7 +23,7 @@ class ContactFactory extends Factory
             'street' => fake()->streetName(),
             'city' => fake()->city(),
             'postal_code' => fake()->postcode(),
-            'country' => fake()->country(),
+            'country' => fake()->countryCode(),
             'email' => fake()->safeEmail(),
             'phone' => fake()->phoneNumber(),
             'updated_by' => User::factory(),

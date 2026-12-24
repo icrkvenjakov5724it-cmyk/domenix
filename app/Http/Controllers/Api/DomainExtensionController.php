@@ -15,26 +15,26 @@ use Illuminate\View\View;
 
 class DomainExtensionController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): DomainExtensionCollection
     {
         $domainExtensions = DomainExtension::all();
 
         return new DomainExtensionCollection($domainExtensions);
     }
 
-    public function store(DomainExtensionStoreRequest $request): Response
+    public function store(DomainExtensionStoreRequest $request): DomainExtensionResource
     {
         $domainExtension = DomainExtension::create($request->validated());
 
         return new DomainExtensionResource($domainExtension);
     }
 
-    public function show(Request $request, DomainExtension $domainExtension): Response
+    public function show(Request $request, DomainExtension $domainExtension): DomainExtensionResource
     {
         return new DomainExtensionResource($domainExtension);
     }
 
-    public function update(DomainExtensionUpdateRequest $request, DomainExtension $domainExtension): Response
+    public function update(DomainExtensionUpdateRequest $request, DomainExtension $domainExtension): DomainExtensionResource
     {
         $domainExtension->update($request->validated());
 

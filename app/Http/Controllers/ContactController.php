@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class ContactController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $contacts = Contact::all();
 
@@ -20,12 +20,12 @@ class ContactController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): View
     {
         return view('contact.create');
     }
 
-    public function store(ContactStoreRequest $request): Response
+    public function store(ContactStoreRequest $request): RedirectResponse
     {
         $contact = Contact::create($request->validated());
 
@@ -34,21 +34,21 @@ class ContactController extends Controller
         return redirect()->route('contacts.index');
     }
 
-    public function show(Request $request, Contact $contact): Response
+    public function show(Request $request, Contact $contact): View
     {
         return view('contact.show', [
             'contact' => $contact,
         ]);
     }
 
-    public function edit(Request $request, Contact $contact): Response
+    public function edit(Request $request, Contact $contact): View
     {
         return view('contact.edit', [
             'contact' => $contact,
         ]);
     }
 
-    public function update(ContactUpdateRequest $request, Contact $contact): Response
+    public function update(ContactUpdateRequest $request, Contact $contact): RedirectResponse
     {
         $contact->update($request->validated());
 
@@ -57,7 +57,7 @@ class ContactController extends Controller
         return redirect()->route('contacts.index');
     }
 
-    public function destroy(Request $request, Contact $contact): Response
+    public function destroy(Request $request, Contact $contact): RedirectResponse
     {
         $contact->delete();
 

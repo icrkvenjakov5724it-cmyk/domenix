@@ -52,7 +52,7 @@ final class CustomerControllerTest extends TestCase
     #[Test]
     public function store_saves_and_redirects(): void
     {
-        $type = fake()->randomElement(/** enum_attributes **/);
+        $type = fake()->randomElement(['individual', 'company']);
         $name = fake()->name();
 
         $response = $this->post(route('customers.store'), [
@@ -112,7 +112,7 @@ final class CustomerControllerTest extends TestCase
     public function update_redirects(): void
     {
         $customer = Customer::factory()->create();
-        $type = fake()->randomElement(/** enum_attributes **/);
+        $type = fake()->randomElement(['individual', 'company']);
         $name = fake()->name();
 
         $response = $this->put(route('customers.update', $customer), [

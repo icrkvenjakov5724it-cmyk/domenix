@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $customers = Customer::all();
 
@@ -20,12 +20,12 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): View
     {
         return view('customer.create');
     }
 
-    public function store(CustomerStoreRequest $request): Response
+    public function store(CustomerStoreRequest $request): RedirectResponse
     {
         $customer = Customer::create($request->validated());
 
@@ -34,21 +34,21 @@ class CustomerController extends Controller
         return redirect()->route('customers.index');
     }
 
-    public function show(Request $request, Customer $customer): Response
+    public function show(Request $request, Customer $customer): View
     {
         return view('customer.show', [
             'customer' => $customer,
         ]);
     }
 
-    public function edit(Request $request, Customer $customer): Response
+    public function edit(Request $request, Customer $customer): View
     {
         return view('customer.edit', [
             'customer' => $customer,
         ]);
     }
 
-    public function update(CustomerUpdateRequest $request, Customer $customer): Response
+    public function update(CustomerUpdateRequest $request, Customer $customer): RedirectResponse
     {
         $customer->update($request->validated());
 
@@ -57,7 +57,7 @@ class CustomerController extends Controller
         return redirect()->route('customers.index');
     }
 
-    public function destroy(Request $request, Customer $customer): Response
+    public function destroy(Request $request, Customer $customer): RedirectResponse
     {
         $customer->delete();
 
