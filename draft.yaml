@@ -38,7 +38,7 @@ models:
     country: char:2
     email: string
     phone: string:30
-    updated_by: id foreign:users nullable onDelete:restrict
+    updated_by: id foreign:users.id nullable onDelete:restrict
     relationships:
       hasMany: RequestParty, DomainRole
 
@@ -46,14 +46,14 @@ models:
     type: enum:registration,renewal
     status: enum:submitted,ready,forwarded,registered,renewed,rejected,failed
     customer_id: id foreign onDelete:restrict
-    submitted_by: id foreign:users onDelete:restrict
+    submitted_by: id foreign:users.id onDelete:restrict
     domain_label: string:63 nullable
     domain_extension_id: id foreign nullable onDelete:restrict
     domain_id: unsignedBigInteger nullable index
     years: unsignedTinyInteger
     rejection_reason: text nullable
     failure_reason: text nullable
-    submitted_at: timestamp
+    submitted_at: datetime
     relationships:
       hasMany: RequestParty, RequestPartyRole, RequestNameServer, RequestSnapshot, ProcessingLog
 
@@ -109,16 +109,16 @@ models:
     timestamps: false
 
   Domain:
-    registration_request_id: id foreign:domain_requests unique onDelete:restrict
+    registration_request_id: id foreign:domain_requests.id unique onDelete:restrict
     customer_id: id foreign onDelete:restrict
     label: string:63
     domain_extension_id: id foreign onDelete:restrict
-    registered_at: timestamp
-    expires_at: timestamp
+    registered_at: datetime
+    expires_at: datetime
     registrar_name: string
     dns_active: boolean default:false
-    deleted_from_registry_at: timestamp nullable
-    deleted_from_registry_by: id foreign:users nullable onDelete:restrict
+    deleted_from_registry_at: datetime nullable
+    deleted_from_registry_by: id foreign:users.id nullable onDelete:restrict
     relationships:
       hasMany: DomainRole
     indexes:

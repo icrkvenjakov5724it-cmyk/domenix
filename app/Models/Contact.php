@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Contact extends Model
+{
+    use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'customer_id',
+        'type',
+        'first_name',
+        'last_name',
+        'company_name',
+        'registration_number',
+        'street',
+        'city',
+        'postal_code',
+        'country',
+        'email',
+        'phone',
+        'updated_by',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'id' => 'integer',
+            'customer_id' => 'integer',
+            'updated_by' => 'integer',
+        ];
+    }
+
+    public function requestParties(): HasMany
+    {
+        return $this->hasMany(RequestParty::class);
+    }
+
+    public function domainRoles(): HasMany
+    {
+        return $this->hasMany(DomainRole::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function updatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

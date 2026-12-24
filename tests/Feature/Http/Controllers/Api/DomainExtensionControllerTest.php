@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature\Http\Controllers\Api;
+
+use App\Models\DomainExtension;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithFaker;
+use JMac\Testing\Traits\AdditionalAssertions;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * @see \App\Http\Controllers\Api\DomainExtensionController
+ */
+final class DomainExtensionControllerTest extends TestCase
+{
+    use AdditionalAssertions, RefreshDatabase, WithFaker;
+
+    #[Test]
+    public function index_behaves_as_expected(): void
+    {
+        $domainExtensions = DomainExtension::factory()->count(3)->create();
+
+        $response = $this->get(route('domain-extensions.index'));
+
+        $response->assertOk();
+        $response->assertJsonStructure([]);
+    }
+
+
+    #[Test]
+    public function store_uses_form_request_validation(): void
+    {
+        $this->assertActionUsesFormRequest(
+            \App\Http\Controllers\Api\DomainExtensionController::class,
+            'store',
+            \App\Http\Requests\Api\DomainExtensionStoreRequest::class
+        );
+    }
+
+    #[Test]
+    public function store_saves(): void
+    {
+        $name = fake()->name();
+        $is_active = fake()->boolean();
+
+        $response = $this->post(route('domain-extensions.store'), [
+            'name' => $name,
+            'is_active' => $is_active,
+        ]);
+
+        $domainExtensions = DomainExtension::query()
+            ->where('name', $name)
+            ->where('is_active', $is_active)
+            ->get();
+        $this->assertCount(1, $domainExtensions);
+        $domainExtension = $domainExtensions->first();
+
+        $response->assertCreated();
+        $response->assertJsonStructure([]);
+    }
+
+
+    #[Test]
+    public function show_behaves_as_expected(): void
+    {
+        $domainExtension = DomainExtension::factory()->create();
+
+        $response = $this->get(route('domain-extensions.show', $domainExtension));
+
+        $response->assertOk();
+        $response->assertJsonStructure([]);
+    }
+
+
+    #[Test]
+    public function update_uses_form_request_validation(): void
+    {
+        $this->assertActionUsesFormRequest(
+            \App\Http\Controllers\Api\DomainExtensionController::class,
+            'update',
+            \App\Http\Requests\Api\DomainExtensionUpdateRequest::class
+        );
+    }
+
+    #[Test]
+    public function update_behaves_as_expected(): void
+    {
+        $domainExtension = DomainExtension::factory()->create();
+        $name = fake()->name();
+        $is_active = fake()->boolean();
+
+        $response = $this->put(route('domain-extensions.update', $domainExtension), [
+            'name' => $name,
+            'is_active' => $is_active,
+        ]);
+
+        $domainExtension->refresh();
+
+        $response->assertOk();
+        $response->assertJsonStructure([]);
+
+        $this->assertEquals($name, $domainExtension->name);
+        $this->assertEquals($is_active, $domainExtension->is_active);
+    }
+
+
+    #[Test]
+    public function destroy_deletes_and_responds_with(): void
+    {
+        $domainExtension = DomainExtension::factory()->create();
+
+        $response = $this->delete(route('domain-extensions.destroy', $domainExtension));
+
+        $response->assertNoContent();
+
+        $this->assertModelMissing($domainExtension);
+    }
+}

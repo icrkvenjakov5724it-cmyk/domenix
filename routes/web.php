@@ -18,3 +18,24 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+
+Route::resource('customers', App\Http\Controllers\CustomerController::class);
+
+Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionController::class);
+
+Route::resource('contacts', App\Http\Controllers\ContactController::class);
+
+
+Route::resource('customers', App\Http\Controllers\CustomerController::class);
+
+Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionController::class);
+
+Route::resource('contacts', App\Http\Controllers\ContactController::class);
+
+
+Route::resource('customers', App\Http\Controllers\CustomerController::class);
+
+Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionController::class);
+
+Route::resource('contacts', App\Http\Controllers\ContactController::class);

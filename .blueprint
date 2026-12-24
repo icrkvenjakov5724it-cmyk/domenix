@@ -1,0 +1,84 @@
+created:
+    - app/Http/Controllers/CustomerController.php
+    - app/Http/Controllers/DomainExtensionController.php
+    - app/Http/Controllers/ContactController.php
+    - app/Http/Controllers/Api/DomainExtensionController.php
+    - database/factories/CustomerFactory.php
+    - database/factories/DomainExtensionFactory.php
+    - database/factories/ContactFactory.php
+    - database/factories/DomainRequestFactory.php
+    - database/factories/RequestPartyFactory.php
+    - database/factories/RequestPartyRoleFactory.php
+    - database/factories/RequestNameServerFactory.php
+    - database/factories/RequestSnapshotFactory.php
+    - database/factories/ProcessingLogFactory.php
+    - database/factories/DomainFactory.php
+    - database/factories/DomainRoleFactory.php
+    - database/migrations/2026_12_24_151602_create_customers_table.php
+    - database/migrations/2026_12_24_151603_create_domain_extensions_table.php
+    - database/migrations/2026_12_24_151604_create_contacts_table.php
+    - database/migrations/2026_12_24_151605_create_domain_requests_table.php
+    - database/migrations/2026_12_24_151606_create_request_parties_table.php
+    - database/migrations/2026_12_24_151607_create_request_party_roles_table.php
+    - database/migrations/2026_12_24_151608_create_request_name_servers_table.php
+    - database/migrations/2026_12_24_151609_create_request_snapshots_table.php
+    - database/migrations/2026_12_24_151610_create_processing_logs_table.php
+    - database/migrations/2026_12_24_151611_create_domains_table.php
+    - database/migrations/2026_12_24_151612_create_domain_roles_table.php
+    - app/Models/Customer.php
+    - app/Models/DomainExtension.php
+    - app/Models/Contact.php
+    - app/Models/DomainRequest.php
+    - app/Models/RequestParty.php
+    - app/Models/RequestPartyRole.php
+    - app/Models/RequestNameServer.php
+    - app/Models/RequestSnapshot.php
+    - app/Models/ProcessingLog.php
+    - app/Models/Domain.php
+    - app/Models/DomainRole.php
+    - database/seeders/CustomerSeeder.php
+    - database/seeders/DomainExtensionSeeder.php
+    - database/seeders/ContactSeeder.php
+    - database/seeders/DomainSeeder.php
+    - tests/Feature/Http/Controllers/CustomerControllerTest.php
+    - tests/Feature/Http/Controllers/DomainExtensionControllerTest.php
+    - tests/Feature/Http/Controllers/ContactControllerTest.php
+    - tests/Feature/Http/Controllers/Api/DomainExtensionControllerTest.php
+    - app/Http/Requests/CustomerStoreRequest.php
+    - app/Http/Requests/CustomerUpdateRequest.php
+    - app/Http/Requests/DomainExtensionStoreRequest.php
+    - app/Http/Requests/DomainExtensionUpdateRequest.php
+    - app/Http/Requests/ContactStoreRequest.php
+    - app/Http/Requests/ContactUpdateRequest.php
+    - app/Http/Requests/Api/DomainExtensionStoreRequest.php
+    - app/Http/Requests/Api/DomainExtensionUpdateRequest.php
+    - app/Http/Resources/Api/DomainExtensionCollection.php
+    - app/Http/Resources/Api/DomainExtensionResource.php
+    - resources/views/customer/index.blade.php
+    - resources/views/customer/create.blade.php
+    - resources/views/customer/show.blade.php
+    - resources/views/customer/edit.blade.php
+    - resources/views/domainExtension/index.blade.php
+    - resources/views/domainExtension/create.blade.php
+    - resources/views/domainExtension/show.blade.php
+    - resources/views/domainExtension/edit.blade.php
+    - resources/views/contact/index.blade.php
+    - resources/views/contact/create.blade.php
+    - resources/views/contact/show.blade.php
+    - resources/views/contact/edit.blade.php
+updated:
+    - routes/api.php
+    - routes/web.php
+models:
+    User: { name: string, email: string, email_verified_at: 'timestamp nullable default:NULL', password: string, remember_token: 'string:100 nullable default:NULL' }
+    Customer: { type: 'enum:individual,company', name: string, relationships: { hasMany: 'Contact, DomainRequest, Domain' } }
+    DomainExtension: { name: 'string:63 unique', description: 'string nullable', is_active: 'boolean default:true', relationships: { hasMany: 'DomainRequest, Domain' } }
+    Contact: { customer_id: 'id foreign onDelete:restrict', type: 'enum:individual,company', first_name: 'string:100', last_name: 'string:100', company_name: 'string nullable', registration_number: 'string:20 nullable', street: string, city: 'string:100', postal_code: 'string:20', country: 'char:2', email: string, phone: 'string:30', updated_by: 'id foreign:users.id nullable onDelete:restrict', relationships: { hasMany: 'RequestParty, DomainRole' } }
+    DomainRequest: { type: 'enum:registration,renewal', status: 'enum:submitted,ready,forwarded,registered,renewed,rejected,failed', customer_id: 'id foreign onDelete:restrict', submitted_by: 'id foreign:users.id onDelete:restrict', domain_label: 'string:63 nullable', domain_extension_id: 'id foreign nullable onDelete:restrict', domain_id: 'unsignedBigInteger nullable index', years: unsignedTinyInteger, rejection_reason: 'text nullable', failure_reason: 'text nullable', submitted_at: datetime, relationships: { hasMany: 'RequestParty, RequestPartyRole, RequestNameServer, RequestSnapshot, ProcessingLog' } }
+    RequestParty: { domain_request_id: 'id foreign onDelete:cascade', contact_id: 'id foreign onDelete:restrict', type: 'enum:individual,company', first_name: 'string:100', last_name: 'string:100', company_name: 'string nullable', registration_number: 'string:20 nullable', street: string, city: 'string:100', postal_code: 'string:20', country: 'char:2', email: string, phone: 'string:30', relationships: { hasMany: RequestPartyRole } }
+    RequestPartyRole: { domain_request_id: 'id foreign onDelete:cascade', role: 'enum:registrant,admin,tech,billing', request_party_id: 'id foreign onDelete:cascade', indexes: [{ unique: 'domain_request_id, role' }] }
+    RequestNameServer: { domain_request_id: 'id foreign onDelete:cascade', hostname: 'string:253', position: unsignedTinyInteger, indexes: [{ unique: 'domain_request_id, hostname' }] }
+    RequestSnapshot: { domain_request_id: 'id foreign onDelete:cascade', kind: 'enum:submitted,sent', payload: json, created_at: 'timestamp useCurrent', timestamps: false, indexes: [{ unique: 'domain_request_id, kind' }] }
+    ProcessingLog: { domain_request_id: 'id foreign onDelete:restrict', user_id: 'id foreign onDelete:restrict', action: 'string:50', from_status: 'string:20 nullable', to_status: 'string:20 nullable', note: 'text nullable', changes: 'json nullable', created_at: 'timestamp useCurrent', timestamps: false }
+    Domain: { registration_request_id: 'id foreign:domain_requests.id unique onDelete:restrict', customer_id: 'id foreign onDelete:restrict', label: 'string:63', domain_extension_id: 'id foreign onDelete:restrict', registered_at: datetime, expires_at: datetime, registrar_name: string, dns_active: 'boolean default:false', deleted_from_registry_at: 'datetime nullable', deleted_from_registry_by: 'id foreign:users.id nullable onDelete:restrict', relationships: { hasMany: DomainRole }, indexes: [{ index: 'label, domain_extension_id' }] }
+    DomainRole: { domain_id: 'id foreign onDelete:cascade', role: 'enum:registrant,admin,tech,billing', contact_id: 'id foreign onDelete:restrict', indexes: [{ unique: 'domain_id, role' }] }
