@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\DomainExtensionStoreRequest;
 use App\Http\Requests\Api\DomainExtensionUpdateRequest;
-use App\Http\Requests\DomainExtensionStoreRequest;
-use App\Http\Requests\DomainExtensionUpdateRequest;
 use App\Http\Resources\Api\DomainExtensionCollection;
 use App\Http\Resources\Api\DomainExtensionResource;
 use App\Models\DomainExtension;
