@@ -1,16 +1,3 @@
-# Domenix – Blueprint specifikacija (Laravel 12, laravel-shift/blueprint)
-# Izvor: relacioni model (12 tabela), claude/domenix-relacioni-model-i-uc1.md
-# Pokretanje: php artisan blueprint:build
-#
-# Van ovog fajla (ručne migracije posle blueprint:build):
-#  1. users: Breeze pravi tabelu; kolone role, is_active i customer_id dodaje
-#     posebna migracija add_role_columns_to_users_table.
-#  2. domain_requests.domain_id: strani ključ ka domains dodaje posebna
-#     migracija posle create_domains_table (kružna veza zahtev – domen).
-#  3. Kontroleri tokova (RegistrationRequestController, RenewalRequestController,
-#     DomainController) i UserController prave se uz LLM, jer im model nije
-#     istog imena kao kontroler ili imaju namenske akcije.
-
 models:
   Customer:
     type: enum:individual,company
