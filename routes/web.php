@@ -27,15 +27,3 @@ Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionControl
 Route::resource('contacts', App\Http\Controllers\ContactController::class);
 
 
-Route::resource('customers', App\Http\Controllers\CustomerController::class);
-
-Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionController::class);
-
-Route::resource('contacts', App\Http\Controllers\ContactController::class);
-
-
-Route::resource('customers', App\Http\Controllers\CustomerController::class);
-
-Route::resource('domain-extensions', App\Http\Controllers\DomainExtensionController::class);
-
-Route::resource('contacts', App\Http\Controllers\ContactController::class);

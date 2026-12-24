@@ -21,7 +21,7 @@ final class DomainExtensionControllerTest extends TestCase
     {
         $domainExtensions = DomainExtension::factory()->count(3)->create();
 
-        $response = $this->get(route('domain-extensions.index'));
+        $response = $this->get(route('api.domain-extensions.index'));
 
         $response->assertOk();
         $response->assertJsonStructure([]);
@@ -44,7 +44,7 @@ final class DomainExtensionControllerTest extends TestCase
         $name = fake()->name();
         $is_active = fake()->boolean();
 
-        $response = $this->post(route('domain-extensions.store'), [
+        $response = $this->post(route('api.domain-extensions.store'), [
             'name' => $name,
             'is_active' => $is_active,
         ]);
@@ -66,7 +66,7 @@ final class DomainExtensionControllerTest extends TestCase
     {
         $domainExtension = DomainExtension::factory()->create();
 
-        $response = $this->get(route('domain-extensions.show', $domainExtension));
+        $response = $this->get(route('api.domain-extensions.show', $domainExtension));
 
         $response->assertOk();
         $response->assertJsonStructure([]);
@@ -90,7 +90,7 @@ final class DomainExtensionControllerTest extends TestCase
         $name = fake()->name();
         $is_active = fake()->boolean();
 
-        $response = $this->put(route('domain-extensions.update', $domainExtension), [
+        $response = $this->put(route('api.domain-extensions.update', $domainExtension), [
             'name' => $name,
             'is_active' => $is_active,
         ]);
@@ -110,7 +110,7 @@ final class DomainExtensionControllerTest extends TestCase
     {
         $domainExtension = DomainExtension::factory()->create();
 
-        $response = $this->delete(route('domain-extensions.destroy', $domainExtension));
+        $response = $this->delete(route('api.domain-extensions.destroy', $domainExtension));
 
         $response->assertNoContent();
 
