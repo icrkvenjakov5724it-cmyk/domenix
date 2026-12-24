@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
-            $table->enum('type', ["individual","company"]);
+            $table->enum('type', ['individual', 'company']);
             $table->string('name');
             $table->timestamps();
         });

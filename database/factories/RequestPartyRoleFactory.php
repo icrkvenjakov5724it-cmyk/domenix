@@ -15,7 +15,7 @@ class RequestPartyRoleFactory extends Factory
     {
         return [
             'domain_request_id' => DomainRequest::factory(),
-            'role' => fake()->randomElement(["registrant","admin","tech","billing"]),
+            'role' => fake()->randomElement(['registrant', 'admin', 'tech', 'billing']),
             'request_party_id' => RequestParty::factory(),
         ];
     }

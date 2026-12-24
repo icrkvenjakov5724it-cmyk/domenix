@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('request_party_roles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('domain_request_id')->constrained()->cascadeOnDelete();
-            $table->enum('role', ["registrant","admin","tech","billing"]);
+            $table->enum('role', ['registrant', 'admin', 'tech', 'billing']);
             $table->foreignId('request_party_id')->constrained()->cascadeOnDelete();
             $table->unique(['domain_request_id', 'role']);
             $table->timestamps();

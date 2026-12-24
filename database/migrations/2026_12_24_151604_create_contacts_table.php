@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_id')->constrained()->onDelete('restrict');
-            $table->enum('type', ["individual","company"]);
+            $table->enum('type', ['individual', 'company']);
             $table->string('first_name', 100);
             $table->string('last_name', 100);
             $table->string('company_name')->nullable();

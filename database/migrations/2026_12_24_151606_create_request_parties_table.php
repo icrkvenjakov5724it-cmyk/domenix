@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('domain_request_id')->constrained()->cascadeOnDelete();
             $table->foreignId('contact_id')->constrained()->onDelete('restrict');
-            $table->enum('type', ["individual","company"]);
+            $table->enum('type', ['individual', 'company']);
             $table->string('first_name', 100);
             $table->string('last_name', 100);
             $table->string('company_name')->nullable();

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\DomainExtensionController;
+use App\Http\Requests\Api\DomainExtensionStoreRequest;
+use App\Http\Requests\Api\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -10,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\Api\DomainExtensionController
+ * @see DomainExtensionController
  */
 final class DomainExtensionControllerTest extends TestCase
 {
@@ -27,14 +30,13 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\Api\DomainExtensionController::class,
+            DomainExtensionController::class,
             'store',
-            \App\Http\Requests\Api\DomainExtensionStoreRequest::class
+            DomainExtensionStoreRequest::class
         );
     }
 
@@ -60,7 +62,6 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function show_behaves_as_expected(): void
     {
@@ -72,14 +73,13 @@ final class DomainExtensionControllerTest extends TestCase
         $response->assertJsonStructure([]);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\Api\DomainExtensionController::class,
+            DomainExtensionController::class,
             'update',
-            \App\Http\Requests\Api\DomainExtensionUpdateRequest::class
+            DomainExtensionUpdateRequest::class
         );
     }
 
@@ -103,7 +103,6 @@ final class DomainExtensionControllerTest extends TestCase
         $this->assertEquals($name, $domainExtension->name);
         $this->assertEquals($is_active, $domainExtension->is_active);
     }
-
 
     #[Test]
     public function destroy_deletes_and_responds_with(): void

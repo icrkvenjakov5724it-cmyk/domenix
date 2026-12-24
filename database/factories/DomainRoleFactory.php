@@ -15,7 +15,7 @@ class DomainRoleFactory extends Factory
     {
         return [
             'domain_id' => Domain::factory(),
-            'role' => fake()->randomElement(["registrant","admin","tech","billing"]),
+            'role' => fake()->randomElement(['registrant', 'admin', 'tech', 'billing']),
             'contact_id' => Contact::factory(),
         ];
     }

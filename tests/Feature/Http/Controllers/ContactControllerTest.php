@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Http\Controllers\ContactController;
+use App\Http\Requests\ContactStoreRequest;
+use App\Http\Requests\ContactUpdateRequest;
 use App\Models\Contact;
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,7 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * @see \App\Http\Controllers\ContactController
+ * @see ContactController
  */
 final class ContactControllerTest extends TestCase
 {
@@ -29,7 +32,6 @@ final class ContactControllerTest extends TestCase
         $response->assertViewHas('contacts', $contacts);
     }
 
-
     #[Test]
     public function create_displays_view(): void
     {
@@ -39,14 +41,13 @@ final class ContactControllerTest extends TestCase
         $response->assertViewIs('contact.create');
     }
 
-
     #[Test]
     public function store_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\ContactController::class,
+            ContactController::class,
             'store',
-            \App\Http\Requests\ContactStoreRequest::class
+            ContactStoreRequest::class
         );
     }
 
@@ -96,7 +97,6 @@ final class ContactControllerTest extends TestCase
         $response->assertSessionHas('contact.id', $contact->id);
     }
 
-
     #[Test]
     public function show_displays_view(): void
     {
@@ -108,7 +108,6 @@ final class ContactControllerTest extends TestCase
         $response->assertViewIs('contact.show');
         $response->assertViewHas('contact', $contact);
     }
-
 
     #[Test]
     public function edit_displays_view(): void
@@ -122,14 +121,13 @@ final class ContactControllerTest extends TestCase
         $response->assertViewHas('contact', $contact);
     }
 
-
     #[Test]
     public function update_uses_form_request_validation(): void
     {
         $this->assertActionUsesFormRequest(
-            \App\Http\Controllers\ContactController::class,
+            ContactController::class,
             'update',
-            \App\Http\Requests\ContactUpdateRequest::class
+            ContactUpdateRequest::class
         );
     }
 
@@ -177,7 +175,6 @@ final class ContactControllerTest extends TestCase
         $this->assertEquals($email, $contact->email);
         $this->assertEquals($phone, $contact->phone);
     }
-
 
     #[Test]
     public function destroy_deletes_and_redirects(): void
