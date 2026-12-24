@@ -1,0 +1,144 @@
+# Domenix – Blueprint specifikacija (Laravel 12, laravel-shift/blueprint)
+# Izvor: relacioni model (12 tabela), claude/domenix-relacioni-model-i-uc1.md
+# Pokretanje: php artisan blueprint:build
+#
+# Van ovog fajla (ručne migracije posle blueprint:build):
+#  1. users: Breeze pravi tabelu; kolone role, is_active i customer_id dodaje
+#     posebna migracija add_role_columns_to_users_table.
+#  2. domain_requests.domain_id: strani ključ ka domains dodaje posebna
+#     migracija posle create_domains_table (kružna veza zahtev – domen).
+#  3. Kontroleri tokova (RegistrationRequestController, RenewalRequestController,
+#     DomainController) i UserController prave se uz LLM, jer im model nije
+#     istog imena kao kontroler ili imaju namenske akcije.
+
+models:
+  Customer:
+    type: enum:individual,company
+    name: string
+    relationships:
+      hasMany: Contact, DomainRequest, Domain
+
+  DomainExtension:
+    name: string:63 unique
+    description: string nullable
+    is_active: boolean default:true
+    relationships:
+      hasMany: DomainRequest, Domain
+
+  Contact:
+    customer_id: id foreign onDelete:restrict
+    type: enum:individual,company
+    first_name: string:100
+    last_name: string:100
+    company_name: string nullable
+    registration_number: string:20 nullable
+    street: string
+    city: string:100
+    postal_code: string:20
+    country: char:2
+    email: string
+    phone: string:30
+    updated_by: id foreign:users nullable onDelete:restrict
+    relationships:
+      hasMany: RequestParty, DomainRole
+
+  DomainRequest:
+    type: enum:registration,renewal
+    status: enum:submitted,ready,forwarded,registered,renewed,rejected,failed
+    customer_id: id foreign onDelete:restrict
+    submitted_by: id foreign:users onDelete:restrict
+    domain_label: string:63 nullable
+    domain_extension_id: id foreign nullable onDelete:restrict
+    domain_id: unsignedBigInteger nullable index
+    years: unsignedTinyInteger
+    rejection_reason: text nullable
+    failure_reason: text nullable
+    submitted_at: timestamp
+    relationships:
+      hasMany: RequestParty, RequestPartyRole, RequestNameServer, RequestSnapshot, ProcessingLog
+
+  RequestParty:
+    domain_request_id: id foreign onDelete:cascade
+    contact_id: id foreign onDelete:restrict
+    type: enum:individual,company
+    first_name: string:100
+    last_name: string:100
+    company_name: string nullable
+    registration_number: string:20 nullable
+    street: string
+    city: string:100
+    postal_code: string:20
+    country: char:2
+    email: string
+    phone: string:30
+    relationships:
+      hasMany: RequestPartyRole
+
+  RequestPartyRole:
+    domain_request_id: id foreign onDelete:cascade
+    role: enum:registrant,admin,tech,billing
+    request_party_id: id foreign onDelete:cascade
+    indexes:
+      - unique: domain_request_id, role
+
+  RequestNameServer:
+    domain_request_id: id foreign onDelete:cascade
+    hostname: string:253
+    position: unsignedTinyInteger
+    indexes:
+      - unique: domain_request_id, hostname
+
+  RequestSnapshot:
+    domain_request_id: id foreign onDelete:cascade
+    kind: enum:submitted,sent
+    payload: json
+    created_at: timestamp useCurrent
+    timestamps: false
+    indexes:
+      - unique: domain_request_id, kind
+
+  ProcessingLog:
+    domain_request_id: id foreign onDelete:restrict
+    user_id: id foreign onDelete:restrict
+    action: string:50
+    from_status: string:20 nullable
+    to_status: string:20 nullable
+    note: text nullable
+    changes: json nullable
+    created_at: timestamp useCurrent
+    timestamps: false
+
+  Domain:
+    registration_request_id: id foreign:domain_requests unique onDelete:restrict
+    customer_id: id foreign onDelete:restrict
+    label: string:63
+    domain_extension_id: id foreign onDelete:restrict
+    registered_at: timestamp
+    expires_at: timestamp
+    registrar_name: string
+    dns_active: boolean default:false
+    deleted_from_registry_at: timestamp nullable
+    deleted_from_registry_by: id foreign:users nullable onDelete:restrict
+    relationships:
+      hasMany: DomainRole
+    indexes:
+      - index: label, domain_extension_id
+
+  DomainRole:
+    domain_id: id foreign onDelete:cascade
+    role: enum:registrant,admin,tech,billing
+    contact_id: id foreign onDelete:restrict
+    indexes:
+      - unique: domain_id, role
+
+controllers:
+  Customer:
+    resource
+  DomainExtension:
+    resource
+  Contact:
+    resource
+  Api\DomainExtension:
+    resource: api
+
+seeders: Customer, DomainExtension, Contact, Domain
