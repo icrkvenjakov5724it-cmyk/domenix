@@ -21,8 +21,8 @@ class DomainExtensionStoreRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:63', 'unique:domain_extensions,name'],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['required'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
         ];
     }
 }

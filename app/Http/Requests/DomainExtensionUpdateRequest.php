@@ -27,8 +27,8 @@ class DomainExtensionUpdateRequest extends FormRequest
                 'max:63',
                 Rule::unique('domain_extensions', 'name')->ignore($this->route('domain_extension')),
             ],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['required'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
         ];
     }
 }

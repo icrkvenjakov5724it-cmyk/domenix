@@ -59,6 +59,12 @@ class DomainExtensionController extends Controller
 
     public function destroy(Request $request, DomainExtension $domainExtension): RedirectResponse
     {
+        if ($domainExtension->isInUse()) {
+            return back()->withErrors([
+                'extension' => 'Ekstenzija je korišćena u zahtevu ili na domenu i ne može da se obriše. Možete je deaktivirati.',
+            ]);
+        }
+
         $domainExtension->delete();
 
         return redirect()->route('domain-extensions.index');

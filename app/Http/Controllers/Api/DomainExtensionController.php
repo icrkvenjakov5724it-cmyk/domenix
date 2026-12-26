@@ -8,6 +8,7 @@ use App\Http\Requests\Api\DomainExtensionUpdateRequest;
 use App\Http\Resources\Api\DomainExtensionCollection;
 use App\Http\Resources\Api\DomainExtensionResource;
 use App\Models\DomainExtension;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -39,8 +40,14 @@ class DomainExtensionController extends Controller
         return new DomainExtensionResource($domainExtension);
     }
 
-    public function destroy(Request $request, DomainExtension $domainExtension): Response
+    public function destroy(Request $request, DomainExtension $domainExtension): JsonResponse|Response
     {
+        if ($domainExtension->isInUse()) {
+            return response()->json([
+                'message' => 'Ekstenzija je korišćena u zahtevu ili na domenu i ne može da se obriše. Možete je deaktivirati.',
+            ], Response::HTTP_CONFLICT);
+        }
+
         $domainExtension->delete();
 
         return response()->noContent();
