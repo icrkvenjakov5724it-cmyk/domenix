@@ -32,6 +32,11 @@ class Customer extends Model
         ];
     }
 
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);
