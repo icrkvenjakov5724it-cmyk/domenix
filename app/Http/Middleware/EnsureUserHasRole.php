@@ -9,13 +9,15 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserHasRole
 {
     /**
-     * Allow the request only if the authenticated user has one of the given roles.
+     * Allow the request only if the authenticated user is active and has one of the given roles.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (! in_array($request->user()?->role, $roles, true)) {
+        $user = $request->user();
+
+        if (! $user?->is_active || ! in_array($user->role, $roles, true)) {
             abort(403);
         }
 

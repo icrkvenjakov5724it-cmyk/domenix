@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\DomainExtensionController;
 use App\Http\Requests\Api\DomainExtensionStoreRequest;
 use App\Http\Requests\Api\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use JMac\Testing\Traits\AdditionalAssertions;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -43,6 +45,8 @@ final class DomainExtensionControllerTest extends TestCase
     #[Test]
     public function store_saves(): void
     {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
         $name = fake()->name();
         $is_active = fake()->boolean();
 
@@ -86,6 +90,8 @@ final class DomainExtensionControllerTest extends TestCase
     #[Test]
     public function update_behaves_as_expected(): void
     {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
         $domainExtension = DomainExtension::factory()->create();
         $name = fake()->name();
         $is_active = fake()->boolean();
@@ -107,6 +113,8 @@ final class DomainExtensionControllerTest extends TestCase
     #[Test]
     public function destroy_deletes_and_responds_with(): void
     {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
         $domainExtension = DomainExtension::factory()->create();
 
         $response = $this->delete(route('api.domain-extensions.destroy', $domainExtension));
