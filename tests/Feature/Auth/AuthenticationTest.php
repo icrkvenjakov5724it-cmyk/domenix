@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -55,6 +56,31 @@ class AuthenticationTest extends TestCase
             'email' => 'Nalog je deaktiviran. Obratite se administratoru.',
         ]);
         $this->assertGuest();
+    }
+
+    public function test_users_deactivated_after_login_are_logged_out_on_next_request(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+        $this->get(route('dashboard'))->assertOk();
+
+        $user->update(['is_active' => false]);
+
+        // Drop the cached user so the next request loads it from the database.
+        Auth::forgetGuards();
+
+        $response = $this->get(route('dashboard'));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors([
+            'email' => 'Nalog je deaktiviran. Obratite se administratoru.',
+        ]);
+        $this->assertGuest();
+        $this->get(route('login'))->assertSee('Nalog je deaktiviran. Obratite se administratoru.');
     }
 
     public function test_users_can_logout(): void
