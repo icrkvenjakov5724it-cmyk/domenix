@@ -15,6 +15,16 @@ class ContactUpdateRequest extends FormRequest
     }
 
     /**
+     * A client always works with their own customer, whatever the form sends.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->user()?->isClient()) {
+            $this->merge(['customer_id' => $this->user()->customer_id]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      */
     public function rules(): array
