@@ -32,6 +32,17 @@ class Customer extends Model
         ];
     }
 
+    /**
+     * Determine if the customer has users, contacts, requests or domains.
+     */
+    public function isInUse(): bool
+    {
+        return $this->users()->exists()
+            || $this->contacts()->exists()
+            || $this->domainRequests()->exists()
+            || $this->domains()->exists();
+    }
+
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

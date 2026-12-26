@@ -21,7 +21,7 @@ class CustomerUpdateRequest extends FormRequest
     {
         return [
             'type' => ['required', 'in:individual,company'],
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:255'],
         ];
     }
 }

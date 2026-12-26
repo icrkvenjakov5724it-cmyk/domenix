@@ -8,6 +8,7 @@ use App\Models\DomainRole;
 use App\Models\RequestParty;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ContactAccessTest extends TestCase
@@ -141,6 +142,43 @@ class ContactAccessTest extends TestCase
             ->assertRedirect(route('contacts.index'));
 
         $this->assertSame([$client->id], Contact::pluck('updated_by')->all());
+    }
+
+    /**
+     * Column lengths from the contacts migration.
+     *
+     * @return array<string, array{string, int}>
+     */
+    public static function columnLengths(): array
+    {
+        return [
+            'first_name' => ['first_name', 100],
+            'last_name' => ['last_name', 100],
+            'company_name' => ['company_name', 255],
+            'registration_number' => ['registration_number', 20],
+            'street' => ['street', 255],
+            'city' => ['city', 100],
+            'postal_code' => ['postal_code', 20],
+            'country' => ['country', 2],
+            'email' => ['email', 255],
+            'phone' => ['phone', 30],
+        ];
+    }
+
+    #[DataProvider('columnLengths')]
+    public function test_values_longer_than_the_column_are_rejected(string $field, int $length): void
+    {
+        $contact = Contact::factory()->create();
+        $value = str_repeat('a', $length + 1);
+        $data = $this->contactData(['customer_id' => $contact->customer_id, $field => $value]);
+        $error = [$field => __('validation.max.string', [
+            'attribute' => str_replace('_', ' ', $field),
+            'max' => $length,
+        ])];
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('contacts.store'), $data)->assertSessionHasErrors($error);
+        $this->put(route('contacts.update', $contact), $data)->assertSessionHasErrors($error);
     }
 
     public function test_client_can_delete_own_unused_contact(): void
