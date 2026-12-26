@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Contact;
 use App\Models\Customer;
-use App\Models\Domain;
-use App\Models\DomainRequest;
 use App\Models\DomainRole;
 use App\Models\RequestParty;
 use App\Models\User;
@@ -160,10 +158,7 @@ class ContactAccessTest extends TestCase
     public function test_contact_used_in_request_cannot_be_deleted(): void
     {
         $contact = Contact::factory()->create();
-        RequestParty::factory()->create([
-            'contact_id' => $contact->id,
-            'domain_request_id' => DomainRequest::factory()->create(['domain_id' => null])->id,
-        ]);
+        RequestParty::factory()->create(['contact_id' => $contact->id]);
 
         $this->assertDeleteIsRejected($contact);
     }
@@ -171,12 +166,7 @@ class ContactAccessTest extends TestCase
     public function test_contact_used_on_domain_cannot_be_deleted(): void
     {
         $contact = Contact::factory()->create();
-        DomainRole::factory()->create([
-            'contact_id' => $contact->id,
-            'domain_id' => Domain::factory()->create([
-                'registration_request_id' => DomainRequest::factory()->create(['domain_id' => null])->id,
-            ])->id,
-        ]);
+        DomainRole::factory()->create(['contact_id' => $contact->id]);
 
         $this->assertDeleteIsRejected($contact);
     }
