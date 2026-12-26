@@ -59,6 +59,12 @@ class CustomerController extends Controller
 
     public function destroy(Request $request, Customer $customer): RedirectResponse
     {
+        if ($customer->isInUse()) {
+            return back()->withErrors([
+                'customer' => 'Naručilac ima naloge, kontakte, zahteve ili domene i ne može da se obriše.',
+            ]);
+        }
+
         $customer->delete();
 
         return redirect()->route('customers.index');

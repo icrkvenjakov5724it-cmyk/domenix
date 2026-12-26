@@ -80,7 +80,7 @@ class DomainRequest extends Model
 
     public function submittedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'submitted_by');
     }
 
     public function domainExtension(): BelongsTo

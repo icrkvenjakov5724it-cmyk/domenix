@@ -56,6 +56,14 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Nalog je deaktiviran. Obratite se administratoru.',
+            ]);
+        }
     }
 
     /**

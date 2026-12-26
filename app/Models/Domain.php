@@ -71,6 +71,6 @@ class Domain extends Model
 
     public function deletedFromRegistryBy(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'deleted_from_registry_by');
     }
 }

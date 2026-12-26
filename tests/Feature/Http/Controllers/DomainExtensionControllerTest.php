@@ -6,6 +6,7 @@ use App\Http\Controllers\DomainExtensionController;
 use App\Http\Requests\DomainExtensionStoreRequest;
 use App\Http\Requests\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use JMac\Testing\Traits\AdditionalAssertions;
@@ -18,6 +19,13 @@ use Tests\TestCase;
 final class DomainExtensionControllerTest extends TestCase
 {
     use AdditionalAssertions, RefreshDatabase, WithFaker;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->operator()->create());
+    }
 
     #[Test]
     public function index_displays_view(): void
@@ -125,6 +133,45 @@ final class DomainExtensionControllerTest extends TestCase
 
         $this->assertEquals($name, $domainExtension->name);
         $this->assertEquals($is_active, $domainExtension->is_active);
+    }
+
+    #[Test]
+    public function update_allows_keeping_the_same_name(): void
+    {
+        $domainExtension = DomainExtension::factory()->create([
+            'name' => 'rs',
+            'description' => 'Stari opis',
+            'is_active' => true,
+        ]);
+
+        $response = $this->put(route('domain-extensions.update', $domainExtension), [
+            'name' => 'rs',
+            'description' => 'Novi opis',
+            'is_active' => false,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('domain-extensions.index'));
+
+        $domainExtension->refresh();
+        $this->assertSame('rs', $domainExtension->name);
+        $this->assertSame('Novi opis', $domainExtension->description);
+        $this->assertFalse($domainExtension->is_active);
+    }
+
+    #[Test]
+    public function update_rejects_the_name_of_another_extension(): void
+    {
+        DomainExtension::factory()->create(['name' => 'com']);
+        $domainExtension = DomainExtension::factory()->create(['name' => 'rs']);
+
+        $response = $this->put(route('domain-extensions.update', $domainExtension), [
+            'name' => 'com',
+            'is_active' => true,
+        ]);
+
+        $response->assertSessionHasErrors('name');
+        $this->assertSame('rs', $domainExtension->refresh()->name);
     }
 
     #[Test]

@@ -46,6 +46,14 @@ class Contact extends Model
         ];
     }
 
+    /**
+     * Determine if the contact is referenced by a request or a domain.
+     */
+    public function isInUse(): bool
+    {
+        return $this->requestParties()->exists() || $this->domainRoles()->exists();
+    }
+
     public function requestParties(): HasMany
     {
         return $this->hasMany(RequestParty::class);
@@ -63,6 +71,6 @@ class Contact extends Model
 
     public function updatedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

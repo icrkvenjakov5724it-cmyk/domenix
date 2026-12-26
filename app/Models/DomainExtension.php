@@ -34,6 +34,14 @@ class DomainExtension extends Model
         ];
     }
 
+    /**
+     * Determine if the extension is referenced by a request or a domain.
+     */
+    public function isInUse(): bool
+    {
+        return $this->domainRequests()->exists() || $this->domains()->exists();
+    }
+
     public function domainRequests(): HasMany
     {
         return $this->hasMany(DomainRequest::class);
