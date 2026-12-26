@@ -6,6 +6,7 @@ use App\Http\Controllers\DomainExtensionController;
 use App\Http\Requests\DomainExtensionStoreRequest;
 use App\Http\Requests\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use JMac\Testing\Traits\AdditionalAssertions;
@@ -18,6 +19,13 @@ use Tests\TestCase;
 final class DomainExtensionControllerTest extends TestCase
 {
     use AdditionalAssertions, RefreshDatabase, WithFaker;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->operator()->create());
+    }
 
     #[Test]
     public function index_displays_view(): void

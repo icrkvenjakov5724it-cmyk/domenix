@@ -22,8 +22,14 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::resource('customers', CustomerController::class);
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('customers', CustomerController::class);
+});
 
-Route::resource('domain-extensions', DomainExtensionController::class);
+Route::middleware(['auth', 'role:operator'])->group(function () {
+    Route::resource('domain-extensions', DomainExtensionController::class);
+});
 
-Route::resource('contacts', ContactController::class);
+Route::middleware(['auth', 'role:client,operator'])->group(function () {
+    Route::resource('contacts', ContactController::class);
+});
