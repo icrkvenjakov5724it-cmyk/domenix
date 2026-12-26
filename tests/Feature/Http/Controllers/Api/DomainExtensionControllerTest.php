@@ -111,6 +111,49 @@ final class DomainExtensionControllerTest extends TestCase
     }
 
     #[Test]
+    public function update_allows_keeping_the_same_name(): void
+    {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $domainExtension = DomainExtension::factory()->create([
+            'name' => 'rs',
+            'description' => 'Stari opis',
+            'is_active' => true,
+        ]);
+
+        $response = $this->put(route('api.domain-extensions.update', $domainExtension), [
+            'name' => 'rs',
+            'description' => 'Novi opis',
+            'is_active' => false,
+        ]);
+
+        $response->assertOk();
+
+        $domainExtension->refresh();
+        $this->assertSame('rs', $domainExtension->name);
+        $this->assertSame('Novi opis', $domainExtension->description);
+        $this->assertFalse($domainExtension->is_active);
+    }
+
+    #[Test]
+    public function update_rejects_the_name_of_another_extension(): void
+    {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        DomainExtension::factory()->create(['name' => 'com']);
+        $domainExtension = DomainExtension::factory()->create(['name' => 'rs']);
+
+        $response = $this->put(route('api.domain-extensions.update', $domainExtension), [
+            'name' => 'com',
+            'is_active' => true,
+        ]);
+
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('name');
+        $this->assertSame('rs', $domainExtension->refresh()->name);
+    }
+
+    #[Test]
     public function destroy_deletes_and_responds_with(): void
     {
         Sanctum::actingAs(User::factory()->operator()->create());

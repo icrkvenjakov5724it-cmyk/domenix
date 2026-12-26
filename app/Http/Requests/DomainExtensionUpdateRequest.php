@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class DomainExtensionUpdateRequest extends FormRequest
 {
@@ -20,7 +21,12 @@ class DomainExtensionUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:63', 'unique:domain_extensions,name'],
+            'name' => [
+                'required',
+                'string',
+                'max:63',
+                Rule::unique('domain_extensions', 'name')->ignore($this->route('domain_extension')),
+            ],
             'description' => ['nullable', 'string'],
             'is_active' => ['required'],
         ];
