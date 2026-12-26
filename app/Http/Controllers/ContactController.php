@@ -49,7 +49,10 @@ class ContactController extends Controller implements HasMiddleware
 
     public function store(ContactStoreRequest $request): RedirectResponse
     {
-        $contact = Contact::create($request->validated());
+        $contact = Contact::create([
+            ...$request->validated(),
+            'updated_by' => $request->user()->id,
+        ]);
 
         $request->session()->flash('contact.id', $contact->id);
 
@@ -72,7 +75,10 @@ class ContactController extends Controller implements HasMiddleware
 
     public function update(ContactUpdateRequest $request, Contact $contact): RedirectResponse
     {
-        $contact->update($request->validated());
+        $contact->update([
+            ...$request->validated(),
+            'updated_by' => $request->user()->id,
+        ]);
 
         $request->session()->flash('contact.id', $contact->id);
 

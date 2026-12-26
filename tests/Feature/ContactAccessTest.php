@@ -115,6 +115,36 @@ class ContactAccessTest extends TestCase
         $this->assertDatabaseCount('contacts', 0);
     }
 
+    public function test_updated_by_is_the_operator_who_updates_the_contact(): void
+    {
+        $operator = User::factory()->operator()->create();
+        $other = User::factory()->operator()->create();
+        $contact = Contact::factory()->create();
+
+        $this->actingAs($operator)
+            ->put(route('contacts.update', $contact), $this->contactData([
+                'customer_id' => $contact->customer_id,
+                'updated_by' => $other->id,
+            ]))
+            ->assertRedirect(route('contacts.index'));
+
+        $contact->refresh();
+        $this->assertSame($operator->id, $contact->updated_by);
+        $this->assertTrue($contact->updatedBy->is($operator));
+    }
+
+    public function test_updated_by_is_the_user_who_creates_the_contact(): void
+    {
+        $client = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($client)
+            ->post(route('contacts.store'), $this->contactData(['updated_by' => $other->id]))
+            ->assertRedirect(route('contacts.index'));
+
+        $this->assertSame([$client->id], Contact::pluck('updated_by')->all());
+    }
+
     public function test_client_can_delete_own_unused_contact(): void
     {
         $client = User::factory()->create();

@@ -42,7 +42,6 @@ class ContactStoreRequest extends FormRequest
             'country' => ['required', 'string', 'max:2'],
             'email' => ['required', 'email'],
             'phone' => ['required', 'string', 'max:30'],
-            'updated_by' => ['nullable'],
         ];
     }
 }
