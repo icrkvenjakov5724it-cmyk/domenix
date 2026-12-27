@@ -52,7 +52,7 @@
 
     <div class="space-y-6" x-show="type === 'company'" @style(['display: none' => $type !== 'company'])>
         @include('contact._field', $text('company_name', 'Naziv firme', 255, requiredWhen: "type === 'company'"))
-        @include('contact._field', $text('registration_number', 'Matični broj', 20, requiredWhen: "type === 'company'"))
+        @include('contact._field', $text('registration_number', 'Matični ili drugi identifikacioni broj', 20, requiredWhen: "type === 'company'"))
         <p class="text-sm text-gray-500">Ispod unesite podatke osobe za kontakt i adresu firme.</p>
     </div>
 

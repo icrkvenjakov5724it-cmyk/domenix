@@ -121,7 +121,7 @@ class DomainExtensionRulesTest extends TestCase
         DomainExtension::factory()->create(['name' => 'rs']);
         $other = DomainExtension::factory()->create(['name' => 'com']);
         $data = ['name' => '.rs', 'is_active' => true];
-        $errors = ['name' => __('validation.unique', ['attribute' => 'name'])];
+        $errors = ['name' => 'Vrednost polja „Naziv“ je već zauzeta.'];
         Sanctum::actingAs(User::factory()->operator()->create());
 
         $this->post(route('api.domain-extensions.store'), $data)

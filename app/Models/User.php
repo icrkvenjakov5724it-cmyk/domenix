@@ -16,6 +16,15 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
+     * Names of the roles shown to users.
+     */
+    public const ROLE_LABELS = [
+        'client' => 'Klijent',
+        'operator' => 'Operater',
+        'admin' => 'Administrator',
+    ];
+
+    /**
      * The model's default attribute values.
      *
      * @var array<string, mixed>
@@ -66,6 +75,11 @@ class User extends Authenticatable
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLE_LABELS[$this->role];
     }
 
     public function isClient(): bool

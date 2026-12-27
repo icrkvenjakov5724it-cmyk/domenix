@@ -3,7 +3,7 @@
         'Tip lica' => $contact->typeLabel(),
         ...($contact->isCompany() ? [
             'Naziv firme' => $contact->company_name,
-            'Matični broj' => $contact->registration_number,
+            'Matični ili drugi identifikacioni broj' => $contact->registration_number,
             'Osoba za kontakt' => $contact->personName(),
         ] : [
             'Ime i prezime' => $contact->personName(),

@@ -50,7 +50,7 @@ trait PreparesContactData
             'first_name' => 'Ime',
             'last_name' => 'Prezime',
             'company_name' => 'Naziv firme',
-            'registration_number' => 'Matični broj',
+            'registration_number' => 'Matični ili drugi identifikacioni broj',
             'street' => 'Ulica i broj',
             'city' => 'Grad',
             'postal_code' => 'Poštanski broj',

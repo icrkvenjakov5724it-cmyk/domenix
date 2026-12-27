@@ -155,7 +155,7 @@ class ContactAccessTest extends TestCase
             'first_name' => ['first_name', 'Ime', 100],
             'last_name' => ['last_name', 'Prezime', 100],
             'company_name' => ['company_name', 'Naziv firme', 255],
-            'registration_number' => ['registration_number', 'Matični broj', 20],
+            'registration_number' => ['registration_number', 'Matični ili drugi identifikacioni broj', 20],
             'street' => ['street', 'Ulica i broj', 255],
             'city' => ['city', 'Grad', 100],
             'postal_code' => ['postal_code', 'Poštanski broj', 20],
