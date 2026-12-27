@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DomainExtension;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -57,6 +58,28 @@ class LocalizationTest extends TestCase
                     'is_active' => ['Polje „Aktivna“ je obavezno.'],
                 ],
             ]);
+    }
+
+    public function test_api_error_messages_are_in_serbian(): void
+    {
+        $this->post(route('api.domain-extensions.store'))
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Niste prijavljeni.');
+
+        // A missing record and a missing route.
+        foreach ([route('api.domain-extensions.show', 999), '/api/ne-postoji'] as $url) {
+            $this->get($url)->assertNotFound()->assertJsonPath('message', 'Traženi podatak ne postoji.');
+        }
+
+        $extension = DomainExtension::factory()->create();
+        $this->post(route('api.domain-extensions.show', $extension))
+            ->assertMethodNotAllowed()
+            ->assertJsonPath('message', 'Ova metoda nije dozvoljena za traženu adresu.');
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->post(route('api.domain-extensions.store'))
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Nemate pravo na ovu radnju.');
     }
 
     public function test_every_translatable_text_in_the_views_has_a_translation(): void

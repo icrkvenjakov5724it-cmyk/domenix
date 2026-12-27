@@ -50,5 +50,9 @@
     "Payment Required": "Potrebno je plaćanje",
     "Too Many Requests": "Previše zahteva",
     "Server Error": "Greška na serveru",
-    "Service Unavailable": "Usluga trenutno nije dostupna"
+    "Service Unavailable": "Usluga trenutno nije dostupna",
+    "Unauthenticated.": "Niste prijavljeni.",
+    "This action is unauthorized.": "Nemate pravo na ovu radnju.",
+    "The requested resource was not found.": "Traženi podatak ne postoji.",
+    "This method is not allowed.": "Ova metoda nije dozvoljena za traženu adresu."
 }
