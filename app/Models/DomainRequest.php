@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DomainRequest extends Model
 {
     use HasFactory;
+
+    /**
+     * Statuses of requests that are not finished yet.
+     */
+    public const IN_PROGRESS_STATUSES = ['submitted', 'ready', 'forwarded'];
 
     /**
      * The attributes that are mass assignable.
@@ -46,6 +52,18 @@ class DomainRequest extends Model
             'years' => 'integer',
             'submitted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Unfinished requests for the given domain name.
+     *
+     * @param  Builder<DomainRequest>  $query
+     */
+    public function scopeInProgressFor(Builder $query, string $label, DomainExtension $extension): void
+    {
+        $query->where('domain_label', $label)
+            ->where('domain_extension_id', $extension->id)
+            ->whereIn('status', self::IN_PROGRESS_STATUSES);
     }
 
     public function requestParties(): HasMany
