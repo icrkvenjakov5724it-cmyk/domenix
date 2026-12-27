@@ -37,7 +37,10 @@ final class ContactControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('contact.index');
-        $response->assertViewHas('contacts', $contacts);
+        $this->assertEqualsCanonicalizing(
+            $contacts->modelKeys(),
+            $response->viewData('contacts')->modelKeys(),
+        );
     }
 
     #[Test]

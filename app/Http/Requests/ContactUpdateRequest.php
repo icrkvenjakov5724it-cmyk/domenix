@@ -2,26 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\PreparesContactData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ContactUpdateRequest extends FormRequest
 {
+    use PreparesContactData;
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * A client always works with their own customer, whatever the form sends.
-     */
-    protected function prepareForValidation(): void
-    {
-        if ($this->user()?->isClient()) {
-            $this->merge(['customer_id' => $this->user()->customer_id]);
-        }
     }
 
     /**

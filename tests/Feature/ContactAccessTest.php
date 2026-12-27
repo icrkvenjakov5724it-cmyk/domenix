@@ -147,34 +147,31 @@ class ContactAccessTest extends TestCase
     /**
      * Column lengths from the contacts migration.
      *
-     * @return array<string, array{string, int}>
+     * @return array<string, array{string, string, int}>
      */
     public static function columnLengths(): array
     {
         return [
-            'first_name' => ['first_name', 100],
-            'last_name' => ['last_name', 100],
-            'company_name' => ['company_name', 255],
-            'registration_number' => ['registration_number', 20],
-            'street' => ['street', 255],
-            'city' => ['city', 100],
-            'postal_code' => ['postal_code', 20],
-            'country' => ['country', 2],
-            'email' => ['email', 255],
-            'phone' => ['phone', 30],
+            'first_name' => ['first_name', 'Ime', 100],
+            'last_name' => ['last_name', 'Prezime', 100],
+            'company_name' => ['company_name', 'Naziv firme', 255],
+            'registration_number' => ['registration_number', 'Matični broj', 20],
+            'street' => ['street', 'Ulica i broj', 255],
+            'city' => ['city', 'Grad', 100],
+            'postal_code' => ['postal_code', 'Poštanski broj', 20],
+            'country' => ['country', 'Država', 2],
+            'email' => ['email', 'E-adresa', 255],
+            'phone' => ['phone', 'Telefon', 30],
         ];
     }
 
     #[DataProvider('columnLengths')]
-    public function test_values_longer_than_the_column_are_rejected(string $field, int $length): void
+    public function test_values_longer_than_the_column_are_rejected(string $field, string $label, int $length): void
     {
         $contact = Contact::factory()->create();
         $value = str_repeat('a', $length + 1);
-        $data = $this->contactData(['customer_id' => $contact->customer_id, $field => $value]);
-        $error = [$field => __('validation.max.string', [
-            'attribute' => str_replace('_', ' ', $field),
-            'max' => $length,
-        ])];
+        $data = $this->contactData(['customer_id' => $contact->customer_id, 'type' => 'company', $field => $value]);
+        $error = [$field => "Polje „{$label}“ može da ima najviše {$length} znakova."];
         $this->actingAs(User::factory()->operator()->create());
 
         $this->post(route('contacts.store'), $data)->assertSessionHasErrors($error);
