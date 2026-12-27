@@ -14,7 +14,10 @@ use Illuminate\Validation\ValidationException;
  */
 class RegistrationSubmitter
 {
-    public function __construct(private readonly NameAvailability $availability) {}
+    public function __construct(
+        private readonly NameAvailability $availability,
+        private readonly SnapshotRecorder $snapshots,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  Validated data of StoreRegistrationRequest.
@@ -47,29 +50,15 @@ class RegistrationSubmitter
                 'submitted_at' => $now,
             ]);
 
-            $parties = array_map(
-                fn (array $party) => $this->saveParty($request, $client, $party),
-                array_values($data['parties']),
-            );
+            foreach ($data['parties'] as $party) {
+                $this->saveParty($request, $client, $party);
+            }
 
-            $nameServers = $data['name_servers'] ?? [];
-
-            foreach ($nameServers as $index => $hostname) {
+            foreach ($data['name_servers'] ?? [] as $index => $hostname) {
                 $request->requestNameServers()->create(['hostname' => $hostname, 'position' => $index + 1]);
             }
 
-            $request->requestSnapshots()->forceCreate([
-                'kind' => 'submitted',
-                'payload' => [
-                    'label' => $label,
-                    'extension' => $extension->name,
-                    'full_name' => $request->fullName(),
-                    'years' => $request->years,
-                    'parties' => $parties,
-                    'name_servers' => $nameServers,
-                ],
-                'created_at' => $now,
-            ]);
+            $this->snapshots->record($request, 'submitted', $now);
 
             $request->processingLogs()->forceCreate([
                 'user_id' => $client->id,
@@ -86,9 +75,8 @@ class RegistrationSubmitter
      * Copy the contact into the request, first adding it to the directory when it is new.
      *
      * @param  array<string, mixed>  $party
-     * @return array<string, mixed> The party as recorded in the snapshot.
      */
-    private function saveParty(DomainRequest $request, User $client, array $party): array
+    private function saveParty(DomainRequest $request, User $client, array $party): void
     {
         $contact = isset($party['contact_id'])
             ? Contact::where('customer_id', $client->customer_id)->findOrFail($party['contact_id'])
@@ -98,14 +86,14 @@ class RegistrationSubmitter
                 'updated_by' => $client->id,
             ]);
 
-        $copy = ['contact_id' => $contact->id, ...$contact->partyData()];
-        $requestParty = $request->requestParties()->create($copy);
+        $requestParty = $request->requestParties()->create([
+            'contact_id' => $contact->id,
+            ...$contact->partyData(),
+        ]);
 
         foreach ($party['roles'] as $role) {
             $request->requestPartyRoles()->create(['role' => $role, 'request_party_id' => $requestParty->id]);
         }
-
-        return ['roles' => array_values($party['roles']), ...$copy];
     }
 
     private function rejectIf(?string $problem): void

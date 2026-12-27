@@ -33,12 +33,13 @@ class RegistrationRequestController extends Controller implements HasMiddleware
     {
         $label = $request->validated('label');
         $extension = DomainExtension::findOrFail($request->validated('domain_extension_id'));
+        $fullName = "{$label}.{$extension->name}";
         $problem = $availability->problemWith($label, $extension);
 
         return response()->json([
             'available' => $problem === null,
-            'full_name' => "{$label}.{$extension->name}",
-            'message' => $problem ?? 'Naziv je dostupan.',
+            'full_name' => $fullName,
+            'message' => $problem ?? "Domen {$fullName} je dostupan za registraciju.",
         ]);
     }
 

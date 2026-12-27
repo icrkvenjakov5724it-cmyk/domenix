@@ -33,15 +33,15 @@ class CheckAvailabilityTest extends TestCase
     public static function names(): array
     {
         return [
-            'available' => ['alfaprodizajn2', 'rs', true, 'Naziv je dostupan.'],
-            'reserved' => ['test', 'rs', false, 'Naziv nije dostupan: rezervisan je.'],
-            'registered' => ['alfapro', 'rs', false, 'Naziv nije dostupan: domen je već registrovan.'],
-            'registered with another extension' => ['alfapro', 'com', true, 'Naziv je dostupan.'],
-            'deleted from the registry' => ['stari-sajt', 'org', true, 'Naziv je dostupan.'],
+            'available' => ['alfaprodizajn2', 'rs', true, 'Domen alfaprodizajn2.rs je dostupan za registraciju.'],
+            'reserved' => ['test', 'rs', false, "Domen test.rs nije dostupan za registraciju.\nNaziv je rezervisan."],
+            'registered' => ['alfapro', 'rs', false, "Domen alfapro.rs nije dostupan za registraciju.\nDomen je već registrovan."],
+            'registered with another extension' => ['alfapro', 'com', true, 'Domen alfapro.com je dostupan za registraciju.'],
+            'deleted from the registry' => ['stari-sajt', 'org', true, 'Domen stari-sajt.org je dostupan za registraciju.'],
             'submitted request' => ['alfaprodizajn', 'rs', false, self::IN_PROGRESS],
             'ready request' => ['kafedunav', 'rs', false, self::IN_PROGRESS],
-            'rejected request' => ['alfa-pro', 'co.rs', true, 'Naziv je dostupan.'],
-            'failed request' => ['fail-promo', 'net', true, 'Naziv je dostupan.'],
+            'rejected request' => ['alfa-pro', 'co.rs', true, 'Domen alfa-pro.co.rs je dostupan za registraciju.'],
+            'failed request' => ['fail-promo', 'net', true, 'Domen fail-promo.net je dostupan za registraciju.'],
         ];
     }
 
@@ -104,7 +104,10 @@ class CheckAvailabilityTest extends TestCase
             ->andReturn(AvailabilityResult::unavailable(UnavailabilityReason::Registered));
 
         $this->check('alfaprodizajn2', 'rs')
-            ->assertJson(['available' => false, 'message' => 'Naziv nije dostupan: domen je već registrovan.']);
+            ->assertJson([
+                'available' => false,
+                'message' => "Domen alfaprodizajn2.rs nije dostupan za registraciju.\nDomen je već registrovan.",
+            ]);
     }
 
     public function test_only_clients_may_check_availability(): void

@@ -7,9 +7,11 @@ use App\Models\Customer;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 use App\Models\ProcessingLog;
+use App\Models\RequestSnapshot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -111,6 +113,32 @@ class StoreRegistrationTest extends TestCase
         $this->assertSame($this->marija->id, $log->user_id);
     }
 
+    public function test_demo_snapshots_have_the_same_shape_as_a_new_one(): void
+    {
+        $demoSnapshots = RequestSnapshot::with('domainRequest')->get();
+        $this->assertCount(13, $demoSnapshots);
+
+        $this->submit()->assertSessionHasNoErrors();
+        $new = DomainRequest::where('domain_label', 'alfaprodizajn2')->sole()->requestSnapshots()->sole()->payload;
+
+        foreach ($demoSnapshots as $snapshot) {
+            $demo = $snapshot->payload;
+
+            $this->assertSame(array_keys($new), array_keys($demo));
+            $this->assertSame(array_map(get_debug_type(...), $new), array_map(get_debug_type(...), $demo));
+            $this->assertSame($snapshot->domainRequest->fullName(), $demo['full_name']);
+            $this->assertTrue(array_is_list($demo['parties']) && array_is_list($demo['name_servers']));
+            $this->assertEqualsCanonicalizing(
+                ['registrant', 'admin', 'tech', 'billing'],
+                array_merge(...array_column($demo['parties'], 'roles')),
+            );
+
+            foreach ($demo['parties'] as $party) {
+                $this->assertSame(array_keys($new['parties'][0]), array_keys($party));
+            }
+        }
+    }
+
     public function test_years_and_name_servers_are_taken_from_the_form(): void
     {
         $this->submit(['years' => '3', 'name_servers' => ['', null]])->assertSessionHasNoErrors();
@@ -131,7 +159,7 @@ class StoreRegistrationTest extends TestCase
         return [
             'role without a party' => [
                 ['parties.1.roles' => ['registrant']],
-                'parties', 'Uloga „Kontakt za naplatu“ nije dodeljena nijednom učesniku.',
+                'parties', 'Uloga „Finansijski kontakt“ nije dodeljena nijednom učesniku.',
             ],
             'role assigned twice' => [
                 ['parties.0.roles' => ['tech', 'admin']],
@@ -173,7 +201,7 @@ class StoreRegistrationTest extends TestCase
             ],
             'registered name' => [
                 ['label' => 'alfapro'],
-                'label', 'Naziv nije dostupan: domen je već registrovan.',
+                'label', "Domen alfapro.rs nije dostupan za registraciju.\nDomen je već registrovan.",
             ],
             'name in progress' => [
                 ['label' => 'alfaprodizajn'],
@@ -241,13 +269,14 @@ class StoreRegistrationTest extends TestCase
 
     public function test_client_sees_the_request_of_their_customer(): void
     {
-        $this->travelTo('2026-12-27 12:00:00');
+        // Already the next day in Serbia.
+        $this->travelTo(Carbon::parse('2026-12-27 23:30:00', 'UTC'));
         $this->submit();
         $request = DomainRequest::where('domain_label', 'alfaprodizajn2')->sole();
 
         $this->get(route('registration-requests.show', $request))
             ->assertOk()
-            ->assertSee(["#{$request->id}", 'alfaprodizajn2.rs', 'Podnet', '27.12.2026.', 'je podnet.']);
+            ->assertSee(["#{$request->id}", 'alfaprodizajn2.rs', 'Podnet', '28.12.2026.', 'je podnet.']);
     }
 
     public function test_request_is_hidden_from_other_users(): void

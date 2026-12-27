@@ -17,6 +17,23 @@ class Contact extends Model
     public const TYPE_LABELS = Customer::TYPE_LABELS;
 
     /**
+     * The fields that a request keeps as its own copy.
+     */
+    public const PARTY_FIELDS = [
+        'type',
+        'first_name',
+        'last_name',
+        'company_name',
+        'registration_number',
+        'street',
+        'city',
+        'postal_code',
+        'country',
+        'email',
+        'phone',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -81,19 +98,7 @@ class Contact extends Model
      */
     public function partyData(): array
     {
-        return $this->only([
-            'type',
-            'first_name',
-            'last_name',
-            'company_name',
-            'registration_number',
-            'street',
-            'city',
-            'postal_code',
-            'country',
-            'email',
-            'phone',
-        ]);
+        return $this->only(self::PARTY_FIELDS);
     }
 
     /**

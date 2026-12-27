@@ -17,7 +17,7 @@ class RequestPartyRole extends Model
         'registrant' => 'Registrant',
         'admin' => 'Administrativni kontakt',
         'tech' => 'Tehnički kontakt',
-        'billing' => 'Kontakt za naplatu',
+        'billing' => 'Finansijski kontakt',
     ];
 
     /**

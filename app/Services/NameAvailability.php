@@ -16,14 +16,18 @@ class NameAvailability
 
     /**
      * The message for the user, or null when the name is available.
+     *
+     * The reason the registrar gave is in the second line.
      */
     public function problemWith(string $label, DomainExtension $extension): ?string
     {
+        $unavailable = "Domen {$label}.{$extension->name} nije dostupan za registraciju.";
+
         return $this->requestInProgress($label, $extension)
             ?? match ($this->registrar->checkAvailability($label, $extension)->reason) {
                 null => null,
-                UnavailabilityReason::Reserved => 'Naziv nije dostupan: rezervisan je.',
-                UnavailabilityReason::Registered => 'Naziv nije dostupan: domen je već registrovan.',
+                UnavailabilityReason::Reserved => "{$unavailable}\nNaziv je rezervisan.",
+                UnavailabilityReason::Registered => "{$unavailable}\nDomen je već registrovan.",
             };
     }
 

@@ -25,9 +25,9 @@ class DomainRequest extends Model
         'ready' => 'Spreman za prosleđivanje',
         'forwarded' => 'Prosleđen',
         'registered' => 'Registrovan',
-        'renewed' => 'Obnovljen',
+        'renewed' => 'Produžen',
         'rejected' => 'Odbijen',
-        'failed' => 'Neuspešan',
+        'failed' => 'Registracija neuspešna',
     ];
 
     /**
@@ -69,6 +69,10 @@ class DomainRequest extends Model
 
     public function statusLabel(): string
     {
+        if ($this->type === 'renewal' && $this->status === 'failed') {
+            return 'Produženje neuspešno';
+        }
+
         return self::STATUS_LABELS[$this->status];
     }
 
