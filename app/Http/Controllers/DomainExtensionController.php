@@ -13,7 +13,7 @@ class DomainExtensionController extends Controller
 {
     public function index(Request $request): View
     {
-        $domainExtensions = DomainExtension::all();
+        $domainExtensions = DomainExtension::orderBy('name')->paginate(15);
 
         return view('domainExtension.index', [
             'domainExtensions' => $domainExtensions,
@@ -31,7 +31,7 @@ class DomainExtensionController extends Controller
 
         $request->session()->flash('domainExtension.id', $domainExtension->id);
 
-        return redirect()->route('domain-extensions.index');
+        return redirect()->route('domain-extensions.index')->with('success', 'Ekstenzija je sačuvana.');
     }
 
     public function show(Request $request, DomainExtension $domainExtension): View
@@ -54,7 +54,7 @@ class DomainExtensionController extends Controller
 
         $request->session()->flash('domainExtension.id', $domainExtension->id);
 
-        return redirect()->route('domain-extensions.index');
+        return redirect()->route('domain-extensions.index')->with('success', 'Ekstenzija je sačuvana.');
     }
 
     public function destroy(Request $request, DomainExtension $domainExtension): RedirectResponse
@@ -67,6 +67,6 @@ class DomainExtensionController extends Controller
 
         $domainExtension->delete();
 
-        return redirect()->route('domain-extensions.index');
+        return redirect()->route('domain-extensions.index')->with('success', 'Ekstenzija je obrisana.');
     }
 }

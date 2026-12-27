@@ -7,7 +7,7 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @include('customer._messages')
+            <x-flash-messages error-key="customer" />
 
             <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
                 <dl class="grid max-w-xl grid-cols-1 gap-6 sm:grid-cols-2">

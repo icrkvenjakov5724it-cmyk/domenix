@@ -25,4 +25,20 @@ class DomainExtensionStoreRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
         ];
     }
+
+    /**
+     * Get the error messages for the defined validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Unesite naziv ekstenzije.',
+            'name.max' => 'Naziv može da ima najviše :max znakova.',
+            'name.unique' => 'Ekstenzija sa tim nazivom već postoji.',
+            'description.max' => 'Opis može da ima najviše :max znakova.',
+            'is_active.*' => 'Stanje ekstenzije nije ispravno.',
+        ];
+    }
 }

@@ -36,7 +36,10 @@ final class DomainExtensionControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('domainExtension.index');
-        $response->assertViewHas('domainExtensions', $domainExtensions);
+        $this->assertEqualsCanonicalizing(
+            $domainExtensions->modelKeys(),
+            $response->viewData('domainExtensions')->modelKeys(),
+        );
     }
 
     #[Test]
