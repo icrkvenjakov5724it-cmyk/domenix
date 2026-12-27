@@ -35,6 +35,7 @@ class CheckAvailabilityTest extends TestCase
         return [
             'available' => ['alfaprodizajn2', 'rs', true, 'Domen alfaprodizajn2.rs je dostupan za registraciju.'],
             'reserved' => ['test', 'rs', false, "Domen test.rs nije dostupan za registraciju.\nNaziv je rezervisan."],
+            'reserved for scenario A2' => ['alfa', 'rs', false, "Domen alfa.rs nije dostupan za registraciju.\nNaziv je rezervisan."],
             'registered' => ['alfapro', 'rs', false, "Domen alfapro.rs nije dostupan za registraciju.\nDomen je već registrovan."],
             'registered with another extension' => ['alfapro', 'com', true, 'Domen alfapro.com je dostupan za registraciju.'],
             'deleted from the registry' => ['stari-sajt', 'org', true, 'Domen stari-sajt.org je dostupan za registraciju.'],

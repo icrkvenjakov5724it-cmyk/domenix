@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use Illuminate\Support\Facades\Validator;
+
 /**
  * Shared by the form requests that accept contact data.
  *
@@ -78,6 +80,30 @@ trait PreparesContactData
             'max' => 'Polje „:attribute“ može da ima najviše :max znakova.',
             'string' => 'Polje „:attribute“ mora da bude tekst.',
             'email' => 'Unesite ispravnu e-adresu.',
+        ];
+    }
+
+    /**
+     * Messages for the checks that a form makes in the browser, the same as the server would give.
+     *
+     * @return array{required: array<string, string>, email: string}
+     */
+    public function browserMessages(): array
+    {
+        $firstErrors = fn (?string $type) => array_map(
+            fn (array $messages) => $messages[0],
+            Validator::make(
+                ['type' => $type],
+                $this->contactRules(),
+                $this->contactMessages(),
+                $this->contactAttributes(),
+            )->errors()->getMessages(),
+        );
+
+        return [
+            // The company fields are required only for companies.
+            'required' => [...$firstErrors(null), ...$firstErrors('company')],
+            'email' => $this->contactMessages()['email'],
         ];
     }
 

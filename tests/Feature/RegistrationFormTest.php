@@ -48,6 +48,19 @@ class RegistrationFormTest extends TestCase
         $this->assertSame([1, '1', null, false], [$form['step'], $form['years'], $form['check'], $form['noNameServers']]);
     }
 
+    public function test_browser_messages_match_the_server_messages(): void
+    {
+        $messages = $this->get(route('registration-requests.create'))->viewData('form')['contactMessages'];
+
+        foreach (['', 'company'] as $type) {
+            $this->post(route('contacts.store'), ['type' => $type, 'email' => ''])->assertSessionHasErrors(
+                $type === '' ? ['type' => $messages['required']['type']] : array_diff_key($messages['required'], ['type' => '']),
+            );
+        }
+
+        $this->post(route('contacts.store'), ['email' => 'ana'])->assertSessionHasErrors(['email' => $messages['email']]);
+    }
+
     public function test_only_clients_with_a_customer_may_open_the_form(): void
     {
         $users = [

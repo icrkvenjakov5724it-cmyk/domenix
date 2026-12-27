@@ -21,6 +21,7 @@
             x-model="type"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             required
+            @isset($browserErrors) aria-describedby="type_error" @endisset
         >
             <option value="">Izaberite tip lica</option>
             @foreach (\App\Models\Contact::TYPE_LABELS as $value => $label)
@@ -28,6 +29,7 @@
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('type')" class="mt-2" />
+        @include('contact._browser_error', ['name' => 'type'])
     </div>
 
     <div class="space-y-6" x-show="type === 'company'" @style(['display: none' => $type !== 'company'])>

@@ -32,7 +32,9 @@ class DomainLabel implements ValidationRule
 
         $label = self::normalize($value);
 
-        if (! preg_match('/^[a-z0-9-]*$/D', $label)) {
+        if (preg_match('/\s/u', $label)) {
+            $fail('Naziv ne sme da sadrži razmak.');
+        } elseif (! preg_match('/^[a-z0-9-]*$/D', $label)) {
             $fail('Naziv domena sme da sadrži samo slova a–z, cifre i crticu.');
         } elseif (strlen($label) < 2 || strlen($label) > 63) {
             $fail('Naziv domena mora da ima od 2 do 63 znaka.');

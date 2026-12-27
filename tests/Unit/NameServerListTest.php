@@ -29,6 +29,7 @@ class NameServerListTest extends TestCase
     {
         $count = 'Unesite od 2 do 4 DNS servera ili nijedan.';
         $host = fn (string $server) => "DNS server „{$server}“ nije ispravan naziv hosta (npr. ns1.primer.rs).";
+        $ip = 'DNS server mora biti naziv hosta (npr. ns1.primer.rs), a ne IP adresa.';
         $tooLong = implode('.', array_fill(0, 4, str_repeat('a', 63)));
 
         return [
@@ -42,7 +43,10 @@ class NameServerListTest extends TestCase
             'leading hyphen in a part' => [['ns1.-alfapro.rs', 'ns2.alfapro.rs'], $host('ns1.-alfapro.rs')],
             'empty part' => [['ns1..rs', 'ns2.alfapro.rs'], $host('ns1..rs')],
             'invalid character' => [['ns_1.alfapro.rs', 'ns2.alfapro.rs'], $host('ns_1.alfapro.rs')],
-            'IP address' => [['192.0.2.1', 'ns2.alfapro.rs'], $host('192.0.2.1')],
+            'IPv4 address' => [['192.168.1.1', 'ns2.alfapro.rs'], $ip],
+            'IPv6 address' => [['2001:db8::1', 'ns2.alfapro.rs'], $ip],
+            'digits in the last part' => [['ns1.primer.123', 'ns2.alfapro.rs'], $host('ns1.primer.123')],
+            'last part of one letter' => [['ns1.primer.r', 'ns2.alfapro.rs'], $host('ns1.primer.r')],
             'over 253 characters' => [[$tooLong, 'ns2.alfapro.rs'], $host($tooLong)],
             'not a string' => [['ns1.alfapro.rs', ['x']], 'DNS server broj 2 mora da bude tekst.'],
             'not a list' => ['ns1.alfapro.rs', 'DNS serveri moraju da budu lista.'],

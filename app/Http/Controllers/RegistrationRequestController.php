@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckAvailabilityRequest;
+use App\Http\Requests\ContactStoreRequest;
 use App\Http\Requests\StoreRegistrationRequest;
 use App\Models\Contact;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 use App\Models\RequestPartyRole;
+use App\Rules\NameServerList;
 use App\Services\NameAvailability;
 use App\Services\RegistrationSubmitter;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +60,12 @@ class RegistrationRequestController extends Controller implements HasMiddleware
             'contacts' => $contacts->mapWithKeys(fn (Contact $contact) => [
                 "c{$contact->id}" => ['name' => $contact->displayName(), 'email' => $contact->email],
             ])->all(),
+            'contactMessages' => (new ContactStoreRequest)->browserMessages(),
+            'nameServerRule' => [
+                'host' => NameServerList::HOST_PATTERN,
+                'ip' => NameServerList::IP_PATTERN,
+                'messages' => NameServerList::MESSAGES,
+            ],
             ...$this->enteredData($request),
         ]]);
     }

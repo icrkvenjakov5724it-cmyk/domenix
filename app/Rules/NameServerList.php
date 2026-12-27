@@ -16,6 +16,25 @@ class NameServerList implements ValidationRule
     private const MAX = 4;
 
     /**
+     * At most 253 characters; parts of a-z, digits and inner hyphens; the last part only of letters.
+     *
+     * The patterns and messages are also used by the registration form in the browser,
+     * so the patterns must mean the same in PHP and JavaScript.
+     */
+    public const HOST_PATTERN = '^(?=.{1,253}$)(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,63}$';
+
+    /**
+     * Anything that looks like an IPv4 or IPv6 address.
+     */
+    public const IP_PATTERN = '^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f.]*:[0-9a-f.]*:[0-9a-f:.]*)$';
+
+    public const MESSAGES = [
+        'ip' => 'DNS server mora biti naziv hosta (npr. ns1.primer.rs), a ne IP adresa.',
+        'host' => 'DNS server „:server“ nije ispravan naziv hosta (npr. ns1.primer.rs).',
+        'duplicate' => 'DNS server „:server“ je naveden više puta.',
+    ];
+
+    /**
      * The form in which servers are checked and should be stored; empty form fields are dropped.
      *
      * @param  array<mixed>  $servers
@@ -54,31 +73,15 @@ class NameServerList implements ValidationRule
         foreach ($servers as $index => $server) {
             if (! is_string($server)) {
                 $fail('DNS server broj '.($index + 1).' mora da bude tekst.');
-            } elseif (! $this->isHostName($server)) {
-                $fail("DNS server „{$server}“ nije ispravan naziv hosta (npr. ns1.primer.rs).");
+            } elseif (preg_match('/'.self::IP_PATTERN.'/D', $server)) {
+                $fail(self::MESSAGES['ip']);
+            } elseif (! preg_match('/'.self::HOST_PATTERN.'/D', $server)) {
+                $fail(str_replace(':server', $server, self::MESSAGES['host']));
             } elseif (isset($seen[$server])) {
-                $fail("DNS server „{$server}“ je naveden više puta.");
+                $fail(str_replace(':server', $server, self::MESSAGES['duplicate']));
             } else {
                 $seen[$server] = true;
             }
         }
-    }
-
-    private function isHostName(string $server): bool
-    {
-        $parts = explode('.', $server);
-
-        if (strlen($server) > 253 || count($parts) < 2) {
-            return false;
-        }
-
-        foreach ($parts as $part) {
-            if (! preg_match('/^(?!-)[a-z0-9-]{1,63}(?<!-)$/D', $part)) {
-                return false;
-            }
-        }
-
-        // A numeric last part means an IP address, not a host name.
-        return ! ctype_digit(end($parts));
     }
 }

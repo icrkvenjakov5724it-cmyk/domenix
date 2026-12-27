@@ -42,7 +42,7 @@ class DomainLabelTest extends TestCase
                 'Naziv domena ne sme da ima dve crtice na trećem i četvrtom mestu.',
             ],
             'letters outside a-z' => ['čačak', $characters],
-            'inner space' => ['alfa pro', $characters],
+            'inner space' => ['alfa pro', 'Naziv ne sme da sadrži razmak.'],
             'dot' => ['alfa.pro', $characters],
             'not a string' => [['alfa'], 'Naziv domena mora da bude tekst.'],
         ];

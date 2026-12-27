@@ -132,7 +132,7 @@
                                 <template x-for="added in newContacts" :key="added.key">
                                     <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
                                         <span class="min-w-0 break-words text-gray-900" x-text="contact(added.key).name"></span>
-                                        <span x-show="added.errors.length" class="text-red-600">Podaci nisu ispravni.</span>
+                                        <span x-show="hasErrors(added)" class="text-red-600">Podaci nisu ispravni.</span>
                                         <span x-show="! isUsed(added.key)" class="text-gray-500">Nema ulogu, pa neće biti sačuvan.</span>
                                         <span class="ms-auto flex gap-4">
                                             <button type="button" class="text-indigo-600 hover:text-indigo-900" x-on:click="openContact({ key: added.key })">Izmeni</button>
@@ -149,7 +149,9 @@
                         <h3 tabindex="-1" class="text-lg font-medium text-gray-900 focus:outline-none">DNS serveri</h3>
                         <p class="text-sm text-gray-500">Unesite od 2 do 4 servera, npr. ns1.primer.rs, ili označite da ih nemate.</p>
 
-                        <x-input-error :messages="$errors->get('name_servers')" />
+                        <div x-show="! nameServersChanged && ! nameServerErrors.some(Boolean)">
+                            <x-input-error :messages="$errors->get('name_servers')" />
+                        </div>
 
                         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                             @foreach ($form['nameServers'] as $index => $nameServer)
@@ -163,9 +165,18 @@
                                         :value="$nameServer"
                                         x-model="nameServers[{{ $index }}]"
                                         x-bind:disabled="noNameServers"
+                                        x-on:change="visitedNameServers[{{ $index }}] = true"
+                                        x-bind:aria-invalid="visitedNameServers[{{ $index }}] && nameServerErrors[{{ $index }}] !== ''"
+                                        aria-describedby="name_server_{{ $index }}_error"
                                         autocapitalize="none"
                                         spellcheck="false"
                                     />
+                                    <p
+                                        id="name_server_{{ $index }}_error"
+                                        role="status"
+                                        class="mt-2 break-words text-sm text-red-600"
+                                        x-text="visitedNameServers[{{ $index }}] ? nameServerErrors[{{ $index }}] : ''"
+                                    ></p>
                                 </div>
                             @endforeach
                         </div>
@@ -251,14 +262,8 @@
                 <dialog x-ref="contactDialog" aria-labelledby="contact_dialog_title" class="w-full max-w-xl rounded-lg p-4 shadow-xl backdrop:bg-gray-500/75 sm:p-8">
                     <h3 id="contact_dialog_title" class="mb-6 text-lg font-medium text-gray-900" x-text="editedKey ? 'Izmena novog kontakta' : 'Novi kontakt'"></h3>
 
-                    <ul x-show="editedErrors.length" class="mb-6 space-y-1 text-sm text-red-600">
-                        <template x-for="message in editedErrors" :key="message">
-                            <li x-text="message"></li>
-                        </template>
-                    </ul>
-
-                    <form x-ref="contactForm" x-on:submit.prevent="saveContact()">
-                        @include('contact._fields', ['contact' => null])
+                    <form x-ref="contactForm" novalidate x-on:submit.prevent="saveContact()" x-on:input="delete contactErrors[$event.target.name]">
+                        @include('contact._fields', ['contact' => null, 'browserErrors' => 'contactErrors'])
 
                         <div class="mt-6 flex justify-end gap-4">
                             <x-secondary-button x-on:click="$refs.contactDialog.close()">Odustani</x-secondary-button>

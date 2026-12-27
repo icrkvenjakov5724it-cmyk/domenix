@@ -15,9 +15,14 @@ export default (config) => ({
     roles: Object.fromEntries(Object.keys(config.roles).map((role) => [role, ''])),
     editedKey: null,
     contactRole: null,
+    // Messages shown in the contact dialog, by field name.
+    contactErrors: {},
     addedContact: '',
     nameServers: config.nameServers,
     noNameServers: config.noNameServers,
+    // Fields the user has already left; a half-typed name is not reported as an error.
+    visitedNameServers: config.nameServers.map((server) => server !== ''),
+    nameServersChanged: false,
     submitting: false,
 
     init() {
@@ -25,6 +30,8 @@ export default (config) => ({
 
         this.$watch('label', () => this.resetCheck());
         this.$watch('extensionId', () => this.resetCheck());
+        this.$watch('nameServers', () => (this.nameServersChanged = true));
+        this.$watch('noNameServers', () => (this.nameServersChanged = true));
         this.$watch('step', () => {
             this.$nextTick(() => this.$root.querySelector(`[data-step="${this.step}"] h3`).focus());
         });
@@ -37,9 +44,11 @@ export default (config) => ({
 
             if (party.new) {
                 const prefix = `parties.${index}.new.`;
-                const errors = Object.entries(config.errors)
-                    .filter(([field]) => field.startsWith(prefix))
-                    .flatMap(([, messages]) => messages);
+                const errors = Object.fromEntries(
+                    Object.entries(config.errors)
+                        .filter(([field]) => field.startsWith(prefix))
+                        .map(([field, messages]) => [field.slice(prefix.length), messages[0]]),
+                );
 
                 key = this.addContact(party.new, errors);
             } else if (!this.contact(key)) {
@@ -111,11 +120,15 @@ export default (config) => ({
         };
     },
 
-    addContact(data, errors = []) {
+    addContact(data, errors = {}) {
         const key = `n${1 + Math.max(0, ...this.newContacts.map((contact) => Number(contact.key.slice(1))))}`;
         this.newContacts.push({ key, data, errors });
 
         return key;
+    },
+
+    hasErrors(contact) {
+        return Object.keys(contact.errors).length > 0;
     },
 
     isUsed(key) {
@@ -127,7 +140,11 @@ export default (config) => ({
         this.contactRole = role;
         this.editedKey = key;
 
-        const data = this.newContacts.find((contact) => contact.key === key)?.data ?? { country: 'RS' };
+        const { data, errors } = this.newContacts.find((contact) => contact.key === key) ?? {
+            data: { country: 'RS' },
+            errors: {},
+        };
+        this.contactErrors = { ...errors };
 
         for (const field of this.$refs.contactForm.elements) {
             if (field.name) {
@@ -140,17 +157,41 @@ export default (config) => ({
         this.$refs.contactDialog.showModal();
     },
 
-    get editedErrors() {
-        return this.newContacts.find((contact) => contact.key === this.editedKey)?.errors ?? [];
+    /** Required fields and the form of the e-mail address; the rest is checked by the server. */
+    validateContact(data) {
+        const errors = {};
+
+        for (const [field, message] of Object.entries(config.contactMessages.required)) {
+            const isRequired = !['company_name', 'registration_number'].includes(field) || data.type === 'company';
+
+            if (isRequired && !data[field].trim()) {
+                errors[field] = message;
+            }
+        }
+
+        if (this.$refs.contactForm.elements.email.validity.typeMismatch) {
+            errors.email = config.contactMessages.email;
+        }
+
+        return errors;
     },
 
     saveContact() {
-        const data = Object.fromEntries(new FormData(this.$refs.contactForm));
+        const form = this.$refs.contactForm;
+        const data = Object.fromEntries(new FormData(form));
+        this.contactErrors = this.validateContact(data);
+
+        const firstInvalid = [...form.elements].find((field) => field.name in this.contactErrors);
+        if (firstInvalid) {
+            firstInvalid.focus();
+
+            return;
+        }
 
         if (this.editedKey) {
             Object.assign(
                 this.newContacts.find((contact) => contact.key === this.editedKey),
-                { data, errors: [] },
+                { data, errors: {} },
             );
         } else {
             const key = this.addContact(data);
@@ -204,6 +245,30 @@ export default (config) => ({
         return this.noNameServers ? [] : this.nameServers.map((server) => server.trim()).filter(Boolean);
     },
 
+    /** The error of each field, or an empty string; the same checks as in App\Rules\NameServerList. */
+    get nameServerErrors() {
+        const { host, ip, messages } = config.nameServerRule;
+        const servers = this.nameServers.map((server) => server.trim().toLowerCase());
+
+        return servers.map((server, index) => {
+            let message = '';
+
+            if (this.noNameServers || server === '') {
+                return message;
+            }
+
+            if (new RegExp(ip).test(server)) {
+                message = messages.ip;
+            } else if (!new RegExp(host).test(server)) {
+                message = messages.host;
+            } else if (servers.indexOf(server) < index) {
+                message = messages.duplicate;
+            }
+
+            return message.replace(':server', () => server);
+        });
+    },
+
     // Moving between the steps
 
     get canContinue() {
@@ -213,10 +278,13 @@ export default (config) => ({
             case 2:
                 return (
                     Object.values(this.roles).every(Boolean) &&
-                    this.newContacts.every((contact) => !contact.errors.length || !this.isUsed(contact.key))
+                    this.newContacts.every((contact) => !this.hasErrors(contact) || !this.isUsed(contact.key))
                 );
             case 3:
-                return this.noNameServers || this.enteredNameServers.length >= 2;
+                return (
+                    this.noNameServers ||
+                    (this.enteredNameServers.length >= 2 && !this.nameServerErrors.some(Boolean))
+                );
             default:
                 return false;
         }
