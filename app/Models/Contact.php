@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -89,6 +90,18 @@ class Contact extends Model
     public function displayName(): string
     {
         return $this->isCompany() && $this->company_name ? $this->company_name : $this->personName();
+    }
+
+    /**
+     * Companies by their name, individuals by their first and last name.
+     *
+     * @param  Builder<Contact>  $query
+     */
+    public function scopeOrderedByName(Builder $query): void
+    {
+        $query->orderByRaw("CASE WHEN type = 'company' THEN COALESCE(company_name, first_name) ELSE first_name END")
+            ->orderBy('last_name')
+            ->orderBy('id');
     }
 
     /**

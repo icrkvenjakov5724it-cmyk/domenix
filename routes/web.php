@@ -34,6 +34,8 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::post('/registration-requests/check-availability', [RegistrationRequestController::class, 'checkAvailability'])
         ->name('registration-requests.check-availability');
+    Route::get('/registration-requests/create', [RegistrationRequestController::class, 'create'])
+        ->name('registration-requests.create');
     Route::post('/registration-requests', [RegistrationRequestController::class, 'store'])
         ->name('registration-requests.store');
     Route::get('/registration-requests/{domainRequest}', [RegistrationRequestController::class, 'show'])
