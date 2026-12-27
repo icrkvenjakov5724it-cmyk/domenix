@@ -2,16 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\Domain;
 use Illuminate\Database\Seeder;
 
 class DomainSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Demo domains will be added later.
      */
     public function run(): void
     {
-        Domain::factory()->count(5)->create();
+        //
     }
 }
