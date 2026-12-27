@@ -1,3 +1,13 @@
+@php
+    // Label => resource route name; mirrors the role middleware in routes/web.php.
+    $navigationItems = match (Auth::user()->role) {
+        'admin' => ['Naručioci' => 'customers'],
+        'operator' => ['Ekstenzije' => 'domain-extensions', 'Kontakti' => 'contacts'],
+        'client' => ['Kontakti' => 'contacts'],
+        default => [],
+    };
+@endphp
+
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,6 +25,12 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    @foreach ($navigationItems as $label => $resource)
+                        <x-nav-link :href="route($resource.'.index')" :active="request()->routeIs($resource.'.*')">
+                            {{ $label }}
+                        </x-nav-link>
+                    @endforeach
                 </div>
             </div>
 
@@ -70,6 +86,12 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @foreach ($navigationItems as $label => $resource)
+                <x-responsive-nav-link :href="route($resource.'.index')" :active="request()->routeIs($resource.'.*')">
+                    {{ $label }}
+                </x-responsive-nav-link>
+            @endforeach
         </div>
 
         <!-- Responsive Settings Options -->

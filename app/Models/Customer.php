@@ -11,6 +11,14 @@ class Customer extends Model
     use HasFactory;
 
     /**
+     * Names of the customer types shown to users.
+     */
+    public const TYPE_LABELS = [
+        'individual' => 'Fizičko lice',
+        'company' => 'Pravno lice',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -30,6 +38,11 @@ class Customer extends Model
         return [
             'id' => 'integer',
         ];
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPE_LABELS[$this->type];
     }
 
     /**
