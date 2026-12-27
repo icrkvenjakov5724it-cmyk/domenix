@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Registrar\RegistrarGateway;
+use App\Services\Registrar\SimulatedRegistrar;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(RegistrarGateway::class, SimulatedRegistrar::class);
     }
 
     /**

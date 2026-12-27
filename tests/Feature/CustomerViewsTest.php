@@ -96,11 +96,12 @@ class CustomerViewsTest extends TestCase
             'Naručioci' => route('customers.index'),
             'Ekstenzije' => route('domain-extensions.index'),
             'Kontakti' => route('contacts.index'),
+            'Zahtevi' => route('registration-requests.index'),
         ];
         $visible = [
             'admin' => ['Naručioci'],
             'operator' => ['Ekstenzije', 'Kontakti'],
-            'client' => ['Kontakti'],
+            'client' => ['Zahtevi', 'Kontakti'],
         ];
 
         foreach ($visible as $role => $expected) {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,32 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DomainRequest extends Model
 {
     use HasFactory;
+
+    /**
+     * Statuses of requests that are not finished yet.
+     */
+    public const IN_PROGRESS_STATUSES = ['submitted', 'ready', 'forwarded'];
+
+    /**
+     * Names of the request types shown to users.
+     */
+    public const TYPE_LABELS = [
+        'registration' => 'Registracija',
+        'renewal' => 'Produženje',
+    ];
+
+    /**
+     * Names of the statuses shown to users.
+     */
+    public const STATUS_LABELS = [
+        'submitted' => 'Podnet',
+        'ready' => 'Spreman za prosleđivanje',
+        'forwarded' => 'Prosleđen',
+        'registered' => 'Registrovan',
+        'renewed' => 'Produžen',
+        'rejected' => 'Odbijen',
+        'failed' => 'Registracija neuspešna',
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -48,6 +75,55 @@ class DomainRequest extends Model
         ];
     }
 
+    public function typeLabel(): string
+    {
+        return self::TYPE_LABELS[$this->type];
+    }
+
+    /**
+     * The name of the given status of this request, by default of the current one.
+     */
+    public function statusLabel(?string $status = null): string
+    {
+        $status ??= $this->status;
+
+        if ($this->type === 'renewal' && $status === 'failed') {
+            return 'Produženje neuspešno';
+        }
+
+        return self::STATUS_LABELS[$status] ?? $status;
+    }
+
+    /**
+     * The period from 1 to 10 years in words, e.g. "2 godine".
+     */
+    public static function yearsLabel(int $years): string
+    {
+        return $years.' '.($years >= 2 && $years <= 4 ? 'godine' : 'godina');
+    }
+
+    /**
+     * The domain name with its extension, e.g. "alfapro.rs". A renewal has the name of its domain.
+     */
+    public function fullName(): string
+    {
+        return $this->type === 'renewal'
+            ? $this->domain->fullName()
+            : "{$this->domain_label}.{$this->domainExtension->name}";
+    }
+
+    /**
+     * Unfinished requests for the given domain name.
+     *
+     * @param  Builder<DomainRequest>  $query
+     */
+    public function scopeInProgressFor(Builder $query, string $label, DomainExtension $extension): void
+    {
+        $query->where('domain_label', $label)
+            ->where('domain_extension_id', $extension->id)
+            ->whereIn('status', self::IN_PROGRESS_STATUSES);
+    }
+
     public function requestParties(): HasMany
     {
         return $this->hasMany(RequestParty::class);
@@ -81,6 +157,14 @@ class DomainRequest extends Model
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    /**
+     * The domain that a renewal extends.
+     */
+    public function domain(): BelongsTo
+    {
+        return $this->belongsTo(Domain::class);
     }
 
     public function domainExtension(): BelongsTo

@@ -11,6 +11,19 @@ class ProcessingLog extends Model
     use HasFactory;
 
     /**
+     * Names of the actions shown to users.
+     */
+    public const ACTION_LABELS = [
+        'submitted' => 'Zahtev podnet',
+        'ready' => 'Zahtev pripremljen za slanje',
+        'forwarded' => 'Zahtev prosleđen registru',
+        'registered' => 'Registracija potvrđena',
+        'renewed' => 'Produženje potvrđeno',
+        'rejected' => 'Zahtev odbijen',
+        'failed' => 'Registar nije izvršio zahtev',
+    ];
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool
@@ -44,8 +57,13 @@ class ProcessingLog extends Model
             'domain_request_id' => 'integer',
             'user_id' => 'integer',
             'changes' => 'array',
-            'created_at' => 'timestamp',
+            'created_at' => 'datetime',
         ];
+    }
+
+    public function actionLabel(): string
+    {
+        return self::ACTION_LABELS[$this->action] ?? $this->action;
     }
 
     public function domainRequest(): BelongsTo

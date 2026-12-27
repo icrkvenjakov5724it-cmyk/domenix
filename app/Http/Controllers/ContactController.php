@@ -44,9 +44,7 @@ class ContactController extends Controller implements HasMiddleware
                 ! $user->isOperator() || $customerId,
                 fn ($query) => $query->where('customer_id', $customerId),
             )
-            ->orderByRaw("CASE WHEN type = 'company' THEN COALESCE(company_name, first_name) ELSE first_name END")
-            ->orderBy('last_name')
-            ->orderBy('id')
+            ->orderedByName()
             ->paginate(15)
             ->withQueryString();
 

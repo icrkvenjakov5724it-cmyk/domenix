@@ -11,6 +11,16 @@ class RequestPartyRole extends Model
     use HasFactory;
 
     /**
+     * Names of the roles shown to users; every request has each of them exactly once.
+     */
+    public const ROLE_LABELS = [
+        'registrant' => 'Registrant',
+        'admin' => 'Administrativni kontakt',
+        'tech' => 'Tehnički kontakt',
+        'billing' => 'Finansijski kontakt',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array

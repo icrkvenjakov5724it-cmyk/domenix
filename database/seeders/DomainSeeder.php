@@ -8,6 +8,7 @@ use App\Models\Domain;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 use App\Models\User;
+use App\Services\SnapshotRecorder;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -168,14 +169,13 @@ class DomainSeeder extends Seeder
             'updated_at' => $history[$status],
         ]);
 
-        $contactsByRole = $this->contactsByRole($registrant);
-        $this->seedParties($request, $contactsByRole);
+        $this->seedParties($request, $this->contactsByRole($registrant));
 
         foreach ($nameServers as $index => $hostname) {
             $request->requestNameServers()->create(['hostname' => $hostname, 'position' => $index + 1]);
         }
 
-        $this->seedSnapshots($request, "{$label}.{$extension}", $contactsByRole, $nameServers, $history);
+        $this->seedSnapshots($request, $history);
         $this->seedProcessingLogs($request, $history, $reason);
 
         return $request;
@@ -193,7 +193,7 @@ class DomainSeeder extends Seeder
         foreach ($contactsByRole as $role => $contact) {
             $parties[$contact->id] ??= $request->requestParties()->create([
                 'contact_id' => $contact->id,
-                ...$this->contactData($contact),
+                ...$contact->partyData(),
             ]);
 
             $request->requestPartyRoles()->create([
@@ -204,35 +204,15 @@ class DomainSeeder extends Seeder
     }
 
     /**
-     * @param  array<string, Contact>  $contactsByRole
-     * @param  list<string>  $nameServers
      * @param  array<string, CarbonInterface>  $history
      */
-    private function seedSnapshots(
-        DomainRequest $request,
-        string $domainName,
-        array $contactsByRole,
-        array $nameServers,
-        array $history,
-    ): void {
-        $payload = [
-            'type' => $request->type,
-            'domain' => $domainName,
-            'years' => $request->years,
-            'customer' => $this->customer->name,
-            'submitted_by' => $this->client->name,
-            'submitted_at' => $history['submitted']->toIso8601String(),
-            'roles' => array_map($this->contactData(...), $contactsByRole),
-            'name_servers' => $nameServers,
-        ];
+    private function seedSnapshots(DomainRequest $request, array $history): void
+    {
+        $recorder = app(SnapshotRecorder::class);
 
         foreach (['submitted' => 'submitted', 'sent' => 'forwarded'] as $kind => $status) {
             if (isset($history[$status])) {
-                $request->requestSnapshots()->forceCreate([
-                    'kind' => $kind,
-                    'payload' => $payload,
-                    'created_at' => $history[$status],
-                ]);
+                $recorder->record($request, $kind, $history[$status]);
             }
         }
     }
@@ -268,26 +248,6 @@ class DomainSeeder extends Seeder
             'admin' => 'marija.petrovic@alfapro.test',
             'tech' => 'jovan.nikolic@alfapro.test',
             'billing' => 'office@alfapro.test',
-        ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function contactData(Contact $contact): array
-    {
-        return $contact->only([
-            'type',
-            'first_name',
-            'last_name',
-            'company_name',
-            'registration_number',
-            'street',
-            'city',
-            'postal_code',
-            'country',
-            'email',
-            'phone',
         ]);
     }
 }

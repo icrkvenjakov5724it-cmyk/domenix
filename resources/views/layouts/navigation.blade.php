@@ -1,9 +1,15 @@
 @php
-    // Label => resource route name; mirrors the role middleware in routes/web.php.
+    // Label => [route name, routes on which the item is active]; mirrors the role middleware in routes/web.php.
     $navigationItems = match (Auth::user()->role) {
-        'admin' => ['Naručioci' => 'customers'],
-        'operator' => ['Ekstenzije' => 'domain-extensions', 'Kontakti' => 'contacts'],
-        'client' => ['Kontakti' => 'contacts'],
+        'admin' => ['Naručioci' => ['customers.index', 'customers.*']],
+        'operator' => [
+            'Ekstenzije' => ['domain-extensions.index', 'domain-extensions.*'],
+            'Kontakti' => ['contacts.index', 'contacts.*'],
+        ],
+        'client' => [
+            'Zahtevi' => ['registration-requests.index', 'registration-requests.*'],
+            'Kontakti' => ['contacts.index', 'contacts.*'],
+        ],
         default => [],
     };
 @endphp
@@ -26,8 +32,8 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
-                    @foreach ($navigationItems as $label => $resource)
-                        <x-nav-link :href="route($resource.'.index')" :active="request()->routeIs($resource.'.*')">
+                    @foreach ($navigationItems as $label => [$route, $activeRoutes])
+                        <x-nav-link :href="route($route)" :active="request()->routeIs($activeRoutes)">
                             {{ $label }}
                         </x-nav-link>
                     @endforeach
@@ -87,8 +93,8 @@
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
 
-            @foreach ($navigationItems as $label => $resource)
-                <x-responsive-nav-link :href="route($resource.'.index')" :active="request()->routeIs($resource.'.*')">
+            @foreach ($navigationItems as $label => [$route, $activeRoutes])
+                <x-responsive-nav-link :href="route($route)" :active="request()->routeIs($activeRoutes)">
                     {{ $label }}
                 </x-responsive-nav-link>
             @endforeach
