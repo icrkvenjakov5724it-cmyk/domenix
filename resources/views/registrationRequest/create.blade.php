@@ -1,21 +1,13 @@
 @php
     $selectClass = 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500';
-    $warningClass = 'rounded-md border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800';
     $steps = [1 => 'Naziv', 2 => 'Kontakti', 3 => 'DNS', 4 => 'Pregled'];
-    $yearLabels = collect(range(1, 10))->mapWithKeys(fn (int $years) => [
-        $years => $years.' '.match (true) {
-            $years === 1 => 'godina',
-            $years < 5 => 'godine',
-            default => 'godina',
-        },
-    ]);
+    $yearLabels = collect(range(1, 10))->mapWithKeys(fn (int $years) => [$years => \App\Models\DomainRequest::yearsLabel($years)]);
     // Errors of new contacts are shown next to the contact.
     $partyErrors = collect($errors->getMessages())
         ->filter(fn (array $messages, string $field) => Str::startsWith($field, 'parties') && ! Str::is('parties.*.new.*', $field))
         ->flatten()
         ->unique()
         ->all();
-    $noNameServersMessage = 'Domen neće biti funkcionalan dok ne unesete najmanje 2 DNS servera. DNS servere možete naknadno podesiti.';
 @endphp
 
 <x-app-layout>
@@ -187,8 +179,8 @@
                         </label>
 
                         <div role="status">
-                            <p x-show="noNameServers" style="display: none" class="{{ $warningClass }}">{{ $noNameServersMessage }}</p>
-                            <p x-show="enteredNameServers.length === 1" style="display: none" class="{{ $warningClass }}">Morate uneti najmanje 2 servera.</p>
+                            <x-no-name-servers-warning x-show="noNameServers" style="display: none" />
+                            <p x-show="enteredNameServers.length === 1" style="display: none" class="rounded-md border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">Morate uneti najmanje 2 servera.</p>
                         </div>
                     </section>
 
@@ -245,7 +237,7 @@
                                     <li x-text="server"></li>
                                 </template>
                             </ul>
-                            <p x-show="! enteredNameServers.length" class="mt-2 {{ $warningClass }}">{{ $noNameServersMessage }}</p>
+                            <x-no-name-servers-warning x-show="! enteredNameServers.length" class="mt-2" />
                         </div>
                     </section>
 

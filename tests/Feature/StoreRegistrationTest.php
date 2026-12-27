@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Contact;
-use App\Models\Customer;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 use App\Models\ProcessingLog;
@@ -288,15 +287,6 @@ class StoreRegistrationTest extends TestCase
                 ->get(route('registration-requests.show', $request))
                 ->assertForbidden();
         }
-    }
-
-    public function test_renewal_is_not_shown_as_a_registration(): void
-    {
-        $renewal = DomainRequest::factory()->renewal()->create([
-            'customer_id' => Customer::findOrFail($this->marija->customer_id)->id,
-        ]);
-
-        $this->get(route('registration-requests.show', $renewal))->assertNotFound();
     }
 
     /**

@@ -49,6 +49,14 @@ class Domain extends Model
         ];
     }
 
+    /**
+     * The name with its extension, e.g. "alfapro.rs".
+     */
+    public function fullName(): string
+    {
+        return "{$this->label}.{$this->domainExtension->name}";
+    }
+
     public function domainRoles(): HasMany
     {
         return $this->hasMany(DomainRole::class);

@@ -18,6 +18,14 @@ class DomainRequest extends Model
     public const IN_PROGRESS_STATUSES = ['submitted', 'ready', 'forwarded'];
 
     /**
+     * Names of the request types shown to users.
+     */
+    public const TYPE_LABELS = [
+        'registration' => 'Registracija',
+        'renewal' => 'Produženje',
+    ];
+
+    /**
      * Names of the statuses shown to users.
      */
     public const STATUS_LABELS = [
@@ -67,21 +75,41 @@ class DomainRequest extends Model
         ];
     }
 
-    public function statusLabel(): string
+    public function typeLabel(): string
     {
-        if ($this->type === 'renewal' && $this->status === 'failed') {
-            return 'Produženje neuspešno';
-        }
-
-        return self::STATUS_LABELS[$this->status];
+        return self::TYPE_LABELS[$this->type];
     }
 
     /**
-     * The requested domain name with its extension, e.g. "alfapro.rs". Only registrations have one.
+     * The name of the given status of this request, by default of the current one.
+     */
+    public function statusLabel(?string $status = null): string
+    {
+        $status ??= $this->status;
+
+        if ($this->type === 'renewal' && $status === 'failed') {
+            return 'Produženje neuspešno';
+        }
+
+        return self::STATUS_LABELS[$status] ?? $status;
+    }
+
+    /**
+     * The period from 1 to 10 years in words, e.g. "2 godine".
+     */
+    public static function yearsLabel(int $years): string
+    {
+        return $years.' '.($years >= 2 && $years <= 4 ? 'godine' : 'godina');
+    }
+
+    /**
+     * The domain name with its extension, e.g. "alfapro.rs". A renewal has the name of its domain.
      */
     public function fullName(): string
     {
-        return "{$this->domain_label}.{$this->domainExtension->name}";
+        return $this->type === 'renewal'
+            ? $this->domain->fullName()
+            : "{$this->domain_label}.{$this->domainExtension->name}";
     }
 
     /**
@@ -129,6 +157,14 @@ class DomainRequest extends Model
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    /**
+     * The domain that a renewal extends.
+     */
+    public function domain(): BelongsTo
+    {
+        return $this->belongsTo(Domain::class);
     }
 
     public function domainExtension(): BelongsTo

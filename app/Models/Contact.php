@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContactName;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
-    use HasFactory;
+    use HasContactName, HasFactory;
 
     /**
      * Names of the contact types shown to users.
@@ -72,24 +73,6 @@ class Contact extends Model
     public function typeLabel(): string
     {
         return self::TYPE_LABELS[$this->type];
-    }
-
-    public function isCompany(): bool
-    {
-        return $this->type === 'company';
-    }
-
-    public function personName(): string
-    {
-        return "{$this->first_name} {$this->last_name}";
-    }
-
-    /**
-     * The company name for companies that have one, otherwise the person's name.
-     */
-    public function displayName(): string
-    {
-        return $this->isCompany() && $this->company_name ? $this->company_name : $this->personName();
     }
 
     /**

@@ -77,17 +77,6 @@ class RegistrationFormTest extends TestCase
         $this->get(route('registration-requests.create'))->assertRedirect(route('login'));
     }
 
-    public function test_only_clients_have_the_navigation_item(): void
-    {
-        $url = route('registration-requests.create');
-
-        $this->get(route('dashboard'))->assertSee('Novi zahtev')->assertSee($url);
-
-        foreach (['milica.markovic@domenix.test', 'admin@domenix.test'] as $email) {
-            $this->actingAs($this->user($email))->get(route('dashboard'))->assertDontSee('Novi zahtev');
-        }
-    }
-
     public function test_rejected_form_keeps_the_entered_data(): void
     {
         $response = $this->submit(['name_servers' => ['ns1.alfapro.rs', '', '', '']])

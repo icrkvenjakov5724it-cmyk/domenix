@@ -7,7 +7,7 @@
             'Kontakti' => ['contacts.index', 'contacts.*'],
         ],
         'client' => [
-            'Novi zahtev' => ['registration-requests.create', 'registration-requests.create'],
+            'Zahtevi' => ['registration-requests.index', 'registration-requests.*'],
             'Kontakti' => ['contacts.index', 'contacts.*'],
         ],
         default => [],

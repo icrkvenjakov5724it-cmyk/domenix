@@ -30,9 +30,21 @@ class RegistrationRequestController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
+            new Middleware('can:viewAny,'.DomainRequest::class, only: ['index']),
             new Middleware('can:create,'.DomainRequest::class, only: ['create', 'store']),
             new Middleware('can:view,domainRequest', only: ['show']),
         ];
+    }
+
+    public function index(Request $request): View
+    {
+        $domainRequests = DomainRequest::with(['domainExtension', 'domain.domainExtension'])
+            ->where('customer_id', $request->user()->customer_id)
+            ->latest('submitted_at')
+            ->latest('id')
+            ->paginate(15);
+
+        return view('registrationRequest.index', ['domainRequests' => $domainRequests]);
     }
 
     public function checkAvailability(CheckAvailabilityRequest $request, NameAvailability $availability): JsonResponse
@@ -119,7 +131,14 @@ class RegistrationRequestController extends Controller implements HasMiddleware
 
     public function show(DomainRequest $domainRequest): View
     {
-        abort_unless($domainRequest->type === 'registration', 404);
+        $domainRequest->load([
+            'submittedBy',
+            'requestParties' => fn ($query) => $query->orderBy('id'),
+            'requestParties.requestPartyRoles',
+            'requestNameServers' => fn ($query) => $query->orderBy('position'),
+            'processingLogs' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
+            'processingLogs.user',
+        ]);
 
         return view('registrationRequest.show', ['domainRequest' => $domainRequest]);
     }
