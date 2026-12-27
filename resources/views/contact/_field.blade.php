@@ -8,6 +8,7 @@
         :value="$value"
         :maxlength="$maxlength"
         :required="$required"
+        x-bind:required="{{ $requiredWhen }}"
     />
     <x-input-error :messages="$errors->get($name)" class="mt-2" />
 </div>

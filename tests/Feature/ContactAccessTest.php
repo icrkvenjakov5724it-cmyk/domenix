@@ -178,6 +178,66 @@ class ContactAccessTest extends TestCase
         $this->put(route('contacts.update', $contact), $data)->assertSessionHasErrors($error);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function companyFields(): array
+    {
+        return [
+            'company_name' => ['company_name', 'Za pravno lice naziv firme je obavezan.'],
+            'registration_number' => [
+                'registration_number',
+                'Za pravno lice matični ili drugi identifikacioni broj je obavezan.',
+            ],
+        ];
+    }
+
+    #[DataProvider('companyFields')]
+    public function test_company_without_required_field_is_rejected(string $field, string $message): void
+    {
+        $contact = Contact::factory()->create();
+        $data = $this->contactData([
+            'customer_id' => $contact->customer_id,
+            'type' => 'company',
+            'company_name' => 'Primer d.o.o.',
+            'registration_number' => '99000009',
+        ]);
+        $this->actingAs(User::factory()->operator()->create());
+
+        foreach ([[...$data, $field => ''], array_diff_key($data, [$field => true])] as $invalid) {
+            foreach ([['post', route('contacts.store')], ['put', route('contacts.update', $contact)]] as [$method, $url]) {
+                $this->$method($url, $invalid)->assertSessionHasErrors([$field => $message]);
+                $this->assertSame([$field], session('errors')->keys());
+            }
+        }
+
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
+    public function test_person_without_company_fields_is_accepted(): void
+    {
+        $contact = Contact::factory()->create();
+        $data = $this->contactData(['customer_id' => $contact->customer_id]);
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('contacts.store'), $data)->assertSessionHasNoErrors();
+        $this->put(route('contacts.update', $contact), $data)->assertSessionHasNoErrors();
+
+        $this->assertSame(2, Contact::where('first_name', 'Petar')->whereNull('company_name')->count());
+    }
+
+    public function test_the_same_basic_fields_are_required_for_both_types(): void
+    {
+        $basic = ['first_name', 'last_name', 'street', 'city', 'postal_code', 'country', 'email', 'phone'];
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('contacts.store'), ['type' => 'individual']);
+        $this->assertEqualsCanonicalizing($basic, session('errors')->keys());
+
+        $this->post(route('contacts.store'), ['type' => 'company']);
+        $this->assertEqualsCanonicalizing([...$basic, 'company_name', 'registration_number'], session('errors')->keys());
+    }
+
     public function test_client_can_delete_own_unused_contact(): void
     {
         $client = User::factory()->create();

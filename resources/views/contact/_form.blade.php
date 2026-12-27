@@ -1,10 +1,12 @@
 @php
     $type = old('type', $contact?->type);
-    $text = fn (string $name, string $label, int $maxlength, bool $required = true, string $inputType = 'text', ?string $default = null) => [
+    $text = fn (string $name, string $label, int $maxlength, string $requiredWhen = 'true', string $inputType = 'text', ?string $default = null) => [
         'name' => $name,
         'label' => $label,
         'maxlength' => $maxlength,
-        'required' => $required,
+        // Alpine expression; the server renders the attribute only when it always applies.
+        'requiredWhen' => $requiredWhen,
+        'required' => $requiredWhen === 'true',
         'inputType' => $inputType,
         'value' => old($name, $contact ? $contact->$name : $default),
     ];
@@ -49,8 +51,8 @@
     </div>
 
     <div class="space-y-6" x-show="type === 'company'" @style(['display: none' => $type !== 'company'])>
-        @include('contact._field', $text('company_name', 'Naziv firme', 255, required: false))
-        @include('contact._field', $text('registration_number', 'Matični broj', 20, required: false))
+        @include('contact._field', $text('company_name', 'Naziv firme', 255, requiredWhen: "type === 'company'"))
+        @include('contact._field', $text('registration_number', 'Matični broj', 20, requiredWhen: "type === 'company'"))
         <p class="text-sm text-gray-500">Ispod unesite podatke osobe za kontakt i adresu firme.</p>
     </div>
 

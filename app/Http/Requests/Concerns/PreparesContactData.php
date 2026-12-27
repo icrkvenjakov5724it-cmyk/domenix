@@ -30,6 +30,8 @@ trait PreparesContactData
         return [
             'customer_id.*' => 'Izaberite naručioca.',
             'type.*' => 'Izaberite tip lica.',
+            'company_name.required_if' => 'Za pravno lice naziv firme je obavezan.',
+            'registration_number.required_if' => 'Za pravno lice matični ili drugi identifikacioni broj je obavezan.',
             'required' => 'Polje „:attribute“ je obavezno.',
             'max' => 'Polje „:attribute“ može da ima najviše :max znakova.',
             'string' => 'Polje „:attribute“ mora da bude tekst.',
