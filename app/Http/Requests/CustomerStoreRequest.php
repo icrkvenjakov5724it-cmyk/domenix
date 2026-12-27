@@ -24,4 +24,18 @@ class CustomerStoreRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
         ];
     }
+
+    /**
+     * Get the error messages for the defined validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'type.*' => 'Izaberite tip naručioca.',
+            'name.required' => 'Unesite naziv naručioca.',
+            'name.max' => 'Naziv može da ima najviše :max znakova.',
+        ];
+    }
 }

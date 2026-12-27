@@ -36,7 +36,10 @@ final class CustomerControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('customer.index');
-        $response->assertViewHas('customers', $customers);
+        $this->assertEqualsCanonicalizing(
+            $customers->modelKeys(),
+            $response->viewData('customers')->modelKeys(),
+        );
     }
 
     #[Test]

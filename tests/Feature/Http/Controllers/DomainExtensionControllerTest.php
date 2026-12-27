@@ -36,7 +36,10 @@ final class DomainExtensionControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('domainExtension.index');
-        $response->assertViewHas('domainExtensions', $domainExtensions);
+        $this->assertEqualsCanonicalizing(
+            $domainExtensions->modelKeys(),
+            $response->viewData('domainExtensions')->modelKeys(),
+        );
     }
 
     #[Test]
@@ -61,7 +64,7 @@ final class DomainExtensionControllerTest extends TestCase
     #[Test]
     public function store_saves_and_redirects(): void
     {
-        $name = fake()->name();
+        $name = fake()->unique()->lexify('?????');
         $is_active = fake()->boolean();
 
         $response = $this->post(route('domain-extensions.store'), [
@@ -118,7 +121,7 @@ final class DomainExtensionControllerTest extends TestCase
     public function update_redirects(): void
     {
         $domainExtension = DomainExtension::factory()->create();
-        $name = fake()->name();
+        $name = fake()->unique()->lexify('?????');
         $is_active = fake()->boolean();
 
         $response = $this->put(route('domain-extensions.update', $domainExtension), [

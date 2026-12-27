@@ -47,7 +47,7 @@ final class DomainExtensionControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->operator()->create());
 
-        $name = fake()->name();
+        $name = fake()->unique()->lexify('?????');
         $is_active = fake()->boolean();
 
         $response = $this->post(route('api.domain-extensions.store'), [
@@ -93,7 +93,7 @@ final class DomainExtensionControllerTest extends TestCase
         Sanctum::actingAs(User::factory()->operator()->create());
 
         $domainExtension = DomainExtension::factory()->create();
-        $name = fake()->name();
+        $name = fake()->unique()->lexify('?????');
         $is_active = fake()->boolean();
 
         $response = $this->put(route('api.domain-extensions.update', $domainExtension), [

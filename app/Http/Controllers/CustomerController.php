@@ -13,7 +13,10 @@ class CustomerController extends Controller
 {
     public function index(Request $request): View
     {
-        $customers = Customer::all();
+        $customers = Customer::withCount(['users', 'contacts'])
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(15);
 
         return view('customer.index', [
             'customers' => $customers,
@@ -31,13 +34,13 @@ class CustomerController extends Controller
 
         $request->session()->flash('customer.id', $customer->id);
 
-        return redirect()->route('customers.index');
+        return redirect()->route('customers.index')->with('success', 'Naručilac je sačuvan.');
     }
 
     public function show(Request $request, Customer $customer): View
     {
         return view('customer.show', [
-            'customer' => $customer,
+            'customer' => $customer->loadCount(['users', 'contacts']),
         ]);
     }
 
@@ -54,7 +57,7 @@ class CustomerController extends Controller
 
         $request->session()->flash('customer.id', $customer->id);
 
-        return redirect()->route('customers.index');
+        return redirect()->route('customers.index')->with('success', 'Naručilac je sačuvan.');
     }
 
     public function destroy(Request $request, Customer $customer): RedirectResponse
@@ -67,6 +70,6 @@ class CustomerController extends Controller
 
         $customer->delete();
 
-        return redirect()->route('customers.index');
+        return redirect()->route('customers.index')->with('success', 'Naručilac je obrisan.');
     }
 }

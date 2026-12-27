@@ -20,6 +20,8 @@ class DomainExtensionRulesTest extends TestCase
 
     private const IN_USE_MESSAGE = 'Ekstenzija je korišćena u zahtevu ili na domenu i ne može da se obriše. Možete je deaktivirati.';
 
+    private const NAME_FORMAT_MESSAGE = 'Naziv ekstenzije sme da sadrži samo mala slova, cifre i crticu, a delovi se odvajaju tačkom (npr. rs ili co.rs).';
+
     /**
      * @return array<string, array{class-string}>
      */
@@ -40,6 +42,126 @@ class DomainExtensionRulesTest extends TestCase
             'description over 255 characters' => ['description', str_repeat('a', 256)],
             'is_active that is not a boolean' => ['is_active', 'abc'],
         ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function normalizedNames(): array
+    {
+        return [
+            'leading dot and uppercase' => ['.RS'],
+            'surrounding spaces' => [' .rs '],
+        ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidNames(): array
+    {
+        return [
+            'inner space' => ['r s'],
+            'leading hyphen' => ['-rs'],
+            'trailing hyphen' => ['rs-'],
+            'hyphen at the end of a part' => ['co-.rs'],
+            'empty part' => ['co..rs'],
+            'two leading dots' => ['..rs'],
+            'trailing dot' => ['rs.'],
+            'letter outside a-z' => ['čačak'],
+        ];
+    }
+
+    #[DataProvider('normalizedNames')]
+    public function test_web_normalizes_the_name(string $name): void
+    {
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('domain-extensions.store'), ['name' => $name, 'is_active' => true])
+            ->assertSessionHasNoErrors();
+        $extension = DomainExtension::sole();
+        $this->assertSame('rs', $extension->name);
+
+        $this->put(route('domain-extensions.update', $extension), ['name' => '.CO.RS', 'is_active' => true])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('co.rs', $extension->refresh()->name);
+    }
+
+    #[DataProvider('normalizedNames')]
+    public function test_api_normalizes_the_name(string $name): void
+    {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->post(route('api.domain-extensions.store'), ['name' => $name, 'is_active' => true])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'rs');
+        $extension = DomainExtension::sole();
+
+        $this->put(route('api.domain-extensions.update', $extension), ['name' => '.CO.RS', 'is_active' => true])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'co.rs');
+    }
+
+    public function test_web_rejects_taken_name_with_leading_dot(): void
+    {
+        DomainExtension::factory()->create(['name' => 'rs']);
+        $other = DomainExtension::factory()->create(['name' => 'com']);
+        $data = ['name' => '.rs', 'is_active' => true];
+        $errors = ['name' => 'Ekstenzija sa tim nazivom već postoji.'];
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('domain-extensions.store'), $data)->assertSessionHasErrors($errors);
+        $this->put(route('domain-extensions.update', $other), $data)->assertSessionHasErrors($errors);
+
+        $this->assertDatabaseCount('domain_extensions', 2);
+    }
+
+    public function test_api_rejects_taken_name_with_leading_dot(): void
+    {
+        DomainExtension::factory()->create(['name' => 'rs']);
+        $other = DomainExtension::factory()->create(['name' => 'com']);
+        $data = ['name' => '.rs', 'is_active' => true];
+        $errors = ['name' => 'Vrednost polja „Naziv“ je već zauzeta.'];
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->post(route('api.domain-extensions.store'), $data)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($errors);
+        $this->put(route('api.domain-extensions.update', $other), $data)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($errors);
+
+        $this->assertDatabaseCount('domain_extensions', 2);
+    }
+
+    #[DataProvider('invalidNames')]
+    public function test_web_rejects_invalid_name_format(string $name): void
+    {
+        $extension = DomainExtension::factory()->create(['name' => 'com']);
+        $data = ['name' => $name, 'is_active' => true];
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('domain-extensions.store'), $data)->assertSessionHasErrors(['name' => self::NAME_FORMAT_MESSAGE]);
+        $this->put(route('domain-extensions.update', $extension), $data)->assertSessionHasErrors(['name' => self::NAME_FORMAT_MESSAGE]);
+
+        $this->assertSame(['com'], DomainExtension::pluck('name')->all());
+    }
+
+    #[DataProvider('invalidNames')]
+    public function test_api_rejects_invalid_name_format(string $name): void
+    {
+        $extension = DomainExtension::factory()->create(['name' => 'com']);
+        $data = ['name' => $name, 'is_active' => true];
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->post(route('api.domain-extensions.store'), $data)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name' => self::NAME_FORMAT_MESSAGE]);
+        $this->put(route('api.domain-extensions.update', $extension), $data)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name' => self::NAME_FORMAT_MESSAGE]);
+
+        $this->assertSame(['com'], DomainExtension::pluck('name')->all());
     }
 
     #[DataProvider('usedBy')]

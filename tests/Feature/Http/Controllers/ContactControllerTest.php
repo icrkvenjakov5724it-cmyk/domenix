@@ -37,7 +37,10 @@ final class ContactControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('contact.index');
-        $response->assertViewHas('contacts', $contacts);
+        $this->assertEqualsCanonicalizing(
+            $contacts->modelKeys(),
+            $response->viewData('contacts')->modelKeys(),
+        );
     }
 
     #[Test]
@@ -78,6 +81,8 @@ final class ContactControllerTest extends TestCase
             'type' => $type,
             'first_name' => $first_name,
             'last_name' => $last_name,
+            'company_name' => 'Primer d.o.o.',
+            'registration_number' => '99000009',
             'street' => $street,
             'city' => $city,
             'postal_code' => $postal_code,
@@ -159,6 +164,8 @@ final class ContactControllerTest extends TestCase
             'type' => $type,
             'first_name' => $first_name,
             'last_name' => $last_name,
+            'company_name' => 'Primer d.o.o.',
+            'registration_number' => '99000009',
             'street' => $street,
             'city' => $city,
             'postal_code' => $postal_code,

@@ -147,38 +147,95 @@ class ContactAccessTest extends TestCase
     /**
      * Column lengths from the contacts migration.
      *
-     * @return array<string, array{string, int}>
+     * @return array<string, array{string, string, int}>
      */
     public static function columnLengths(): array
     {
         return [
-            'first_name' => ['first_name', 100],
-            'last_name' => ['last_name', 100],
-            'company_name' => ['company_name', 255],
-            'registration_number' => ['registration_number', 20],
-            'street' => ['street', 255],
-            'city' => ['city', 100],
-            'postal_code' => ['postal_code', 20],
-            'country' => ['country', 2],
-            'email' => ['email', 255],
-            'phone' => ['phone', 30],
+            'first_name' => ['first_name', 'Ime', 100],
+            'last_name' => ['last_name', 'Prezime', 100],
+            'company_name' => ['company_name', 'Naziv firme', 255],
+            'registration_number' => ['registration_number', 'Matični ili drugi identifikacioni broj', 20],
+            'street' => ['street', 'Ulica i broj', 255],
+            'city' => ['city', 'Grad', 100],
+            'postal_code' => ['postal_code', 'Poštanski broj', 20],
+            'country' => ['country', 'Država', 2],
+            'email' => ['email', 'E-adresa', 255],
+            'phone' => ['phone', 'Telefon', 30],
         ];
     }
 
     #[DataProvider('columnLengths')]
-    public function test_values_longer_than_the_column_are_rejected(string $field, int $length): void
+    public function test_values_longer_than_the_column_are_rejected(string $field, string $label, int $length): void
     {
         $contact = Contact::factory()->create();
         $value = str_repeat('a', $length + 1);
-        $data = $this->contactData(['customer_id' => $contact->customer_id, $field => $value]);
-        $error = [$field => __('validation.max.string', [
-            'attribute' => str_replace('_', ' ', $field),
-            'max' => $length,
-        ])];
+        $data = $this->contactData(['customer_id' => $contact->customer_id, 'type' => 'company', $field => $value]);
+        $error = [$field => "Polje „{$label}“ može da ima najviše {$length} znakova."];
         $this->actingAs(User::factory()->operator()->create());
 
         $this->post(route('contacts.store'), $data)->assertSessionHasErrors($error);
         $this->put(route('contacts.update', $contact), $data)->assertSessionHasErrors($error);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function companyFields(): array
+    {
+        return [
+            'company_name' => ['company_name', 'Za pravno lice naziv firme je obavezan.'],
+            'registration_number' => [
+                'registration_number',
+                'Za pravno lice matični ili drugi identifikacioni broj je obavezan.',
+            ],
+        ];
+    }
+
+    #[DataProvider('companyFields')]
+    public function test_company_without_required_field_is_rejected(string $field, string $message): void
+    {
+        $contact = Contact::factory()->create();
+        $data = $this->contactData([
+            'customer_id' => $contact->customer_id,
+            'type' => 'company',
+            'company_name' => 'Primer d.o.o.',
+            'registration_number' => '99000009',
+        ]);
+        $this->actingAs(User::factory()->operator()->create());
+
+        foreach ([[...$data, $field => ''], array_diff_key($data, [$field => true])] as $invalid) {
+            foreach ([['post', route('contacts.store')], ['put', route('contacts.update', $contact)]] as [$method, $url]) {
+                $this->$method($url, $invalid)->assertSessionHasErrors([$field => $message]);
+                $this->assertSame([$field], session('errors')->keys());
+            }
+        }
+
+        $this->assertDatabaseCount('contacts', 1);
+    }
+
+    public function test_person_without_company_fields_is_accepted(): void
+    {
+        $contact = Contact::factory()->create();
+        $data = $this->contactData(['customer_id' => $contact->customer_id]);
+        $this->actingAs(User::factory()->operator()->create());
+
+        $this->post(route('contacts.store'), $data)->assertSessionHasNoErrors();
+        $this->put(route('contacts.update', $contact), $data)->assertSessionHasNoErrors();
+
+        $this->assertSame(2, Contact::where('first_name', 'Petar')->whereNull('company_name')->count());
+    }
+
+    public function test_the_same_basic_fields_are_required_for_both_types(): void
+    {
+        $basic = ['first_name', 'last_name', 'street', 'city', 'postal_code', 'country', 'email', 'phone'];
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('contacts.store'), ['type' => 'individual']);
+        $this->assertEqualsCanonicalizing($basic, session('errors')->keys());
+
+        $this->post(route('contacts.store'), ['type' => 'company']);
+        $this->assertEqualsCanonicalizing([...$basic, 'company_name', 'registration_number'], session('errors')->keys());
     }
 
     public function test_client_can_delete_own_unused_contact(): void
