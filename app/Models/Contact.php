@@ -75,6 +75,28 @@ class Contact extends Model
     }
 
     /**
+     * The data that a request keeps as its own copy.
+     *
+     * @return array<string, string|null>
+     */
+    public function partyData(): array
+    {
+        return $this->only([
+            'type',
+            'first_name',
+            'last_name',
+            'company_name',
+            'registration_number',
+            'street',
+            'city',
+            'postal_code',
+            'country',
+            'email',
+            'phone',
+        ]);
+    }
+
+    /**
      * Determine if the contact is referenced by a request or a domain.
      */
     public function isInUse(): bool

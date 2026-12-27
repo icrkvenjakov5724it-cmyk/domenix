@@ -18,6 +18,19 @@ class DomainRequest extends Model
     public const IN_PROGRESS_STATUSES = ['submitted', 'ready', 'forwarded'];
 
     /**
+     * Names of the statuses shown to users.
+     */
+    public const STATUS_LABELS = [
+        'submitted' => 'Podnet',
+        'ready' => 'Spreman za prosleđivanje',
+        'forwarded' => 'Prosleđen',
+        'registered' => 'Registrovan',
+        'renewed' => 'Obnovljen',
+        'rejected' => 'Odbijen',
+        'failed' => 'Neuspešan',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -52,6 +65,19 @@ class DomainRequest extends Model
             'years' => 'integer',
             'submitted_at' => 'datetime',
         ];
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status];
+    }
+
+    /**
+     * The requested domain name with its extension, e.g. "alfapro.rs". Only registrations have one.
+     */
+    public function fullName(): string
+    {
+        return "{$this->domain_label}.{$this->domainExtension->name}";
     }
 
     /**

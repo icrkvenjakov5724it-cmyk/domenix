@@ -24,17 +24,7 @@ class ContactStoreRequest extends FormRequest
     {
         return [
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
-            'type' => ['required', 'in:individual,company'],
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'company_name' => ['required_if:type,company', 'nullable', 'string', 'max:255'],
-            'registration_number' => ['required_if:type,company', 'nullable', 'string', 'max:20'],
-            'street' => ['required', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'max:20'],
-            'country' => ['required', 'string', 'max:2'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
+            ...$this->contactRules(),
         ];
     }
 }

@@ -34,6 +34,11 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::post('/registration-requests/check-availability', [RegistrationRequestController::class, 'checkAvailability'])
         ->name('registration-requests.check-availability');
+    Route::post('/registration-requests', [RegistrationRequestController::class, 'store'])
+        ->name('registration-requests.store');
+    Route::get('/registration-requests/{domainRequest}', [RegistrationRequestController::class, 'show'])
+        ->whereNumber('domainRequest')
+        ->name('registration-requests.show');
 });
 
 Route::middleware(['auth', 'role:client,operator'])->group(function () {
