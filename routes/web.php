@@ -7,11 +7,18 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationRequestController;
 use App\Http\Controllers\RequestReviewController;
 use App\Http\Controllers\UserController;
+use App\Models\DomainExtension;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route(Auth::check() ? 'dashboard' : 'login');
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('welcome', [
+        'extensions' => DomainExtension::where('is_active', true)->orderBy('id')->pluck('name'),
+    ]);
 });
 
 Route::get('/dashboard', function () {
