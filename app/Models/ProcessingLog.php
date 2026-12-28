@@ -15,12 +15,15 @@ class ProcessingLog extends Model
      */
     public const ACTION_LABELS = [
         'submitted' => 'Zahtev podnet',
-        'ready' => 'Zahtev pripremljen za slanje',
-        'forwarded' => 'Zahtev prosleđen registru',
-        'registered' => 'Registracija potvrđena',
-        'renewed' => 'Produženje potvrđeno',
+        'ready' => 'Označen kao spreman za prosleđivanje',
+        'returned' => 'Vraćen na pregled',
         'rejected' => 'Zahtev odbijen',
-        'failed' => 'Registar nije izvršio zahtev',
+        'corrected' => 'Podaci ispravljeni',
+        'forwarded' => 'Prosleđen registru',
+        'registered' => 'Registracija uspešna',
+        'failed' => 'Registracija neuspešna',
+        'renewed' => 'Produženje uspešno',
+        'renewal_failed' => 'Produženje neuspešno',
     ];
 
     /**
@@ -64,6 +67,40 @@ class ProcessingLog extends Model
     public function actionLabel(): string
     {
         return self::ACTION_LABELS[$this->action] ?? $this->action;
+    }
+
+    /**
+     * The recorded corrections as "Polje: staro → novo", grouped by the roles of the corrected contact.
+     *
+     * @return list<array{title: string|null, lines: list<string>}>
+     */
+    public function changeGroups(): array
+    {
+        $line = fn (string $label, ?string $old, ?string $new) => "{$label}: ".($old ?: '—').' → '.($new ?: '—');
+        // Inside the model, $this->changes is Eloquent's own property and not the column.
+        $changes = $this->getAttribute('changes') ?? [];
+        $groups = [];
+
+        foreach ($changes['parties'] ?? [] as $party) {
+            $lines = [];
+
+            foreach ($party['fields'] as $field => ['old' => $old, 'new' => $new]) {
+                if ($field === 'type') {
+                    [$old, $new] = [Contact::TYPE_LABELS[$old] ?? $old, Contact::TYPE_LABELS[$new] ?? $new];
+                }
+
+                $lines[] = $line(Contact::FIELD_LABELS[$field] ?? $field, $old, $new);
+            }
+
+            $groups[] = ['title' => RequestPartyRole::labels($party['roles']), 'lines' => $lines];
+        }
+
+        if (isset($changes['name_servers'])) {
+            ['old' => $old, 'new' => $new] = $changes['name_servers'];
+            $groups[] = ['title' => null, 'lines' => [$line('DNS serveri', implode(', ', $old), implode(', ', $new))]];
+        }
+
+        return $groups;
     }
 
     public function domainRequest(): BelongsTo

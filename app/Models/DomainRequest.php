@@ -39,6 +39,21 @@ class DomainRequest extends Model
     ];
 
     /**
+     * Statuses that may follow each status, by request type. Statuses that are not listed are final.
+     */
+    private const ALLOWED_TRANSITIONS = [
+        'registration' => [
+            'submitted' => ['ready', 'rejected'],
+            'ready' => ['submitted', 'forwarded'],
+            'forwarded' => ['registered', 'failed'],
+        ],
+        'renewal' => [
+            'submitted' => ['forwarded', 'rejected'],
+            'forwarded' => ['renewed', 'failed'],
+        ],
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -92,6 +107,34 @@ class DomainRequest extends Model
         }
 
         return self::STATUS_LABELS[$status] ?? $status;
+    }
+
+    public function canTransitionTo(string $status): bool
+    {
+        return in_array($status, self::ALLOWED_TRANSITIONS[$this->type][$this->status] ?? [], true);
+    }
+
+    /**
+     * Contacts and name servers may be corrected until the review is finished; a renewal has neither.
+     */
+    public function canBeCorrected(): bool
+    {
+        return $this->type === 'registration' && $this->status === 'submitted';
+    }
+
+    /**
+     * Load everything that the page of a single request shows.
+     */
+    public function loadDetails(): static
+    {
+        return $this->load([
+            'submittedBy',
+            'requestParties' => fn ($query) => $query->orderBy('id'),
+            'requestParties.requestPartyRoles',
+            'requestNameServers' => fn ($query) => $query->orderBy('position'),
+            'processingLogs' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
+            'processingLogs.user',
+        ]);
     }
 
     /**

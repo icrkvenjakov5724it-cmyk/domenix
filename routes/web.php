@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DomainExtensionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationRequestController;
+use App\Http\Controllers\RequestReviewController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,20 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 Route::middleware(['auth', 'role:operator'])->group(function () {
     Route::resource('domain-extensions', DomainExtensionController::class);
+
+    Route::controller(RequestReviewController::class)
+        ->prefix('review-requests')
+        ->name('review-requests.')
+        ->whereNumber('domainRequest')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{domainRequest}', 'show')->name('show');
+            Route::get('/{domainRequest}/edit', 'edit')->name('edit');
+            Route::put('/{domainRequest}', 'update')->name('update');
+            Route::post('/{domainRequest}/mark-ready', 'markReady')->name('mark-ready');
+            Route::post('/{domainRequest}/return-to-review', 'returnToReview')->name('return-to-review');
+            Route::post('/{domainRequest}/reject', 'reject')->name('reject');
+        });
 });
 
 Route::middleware(['auth', 'role:client'])->group(function () {

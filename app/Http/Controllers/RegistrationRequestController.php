@@ -131,15 +131,6 @@ class RegistrationRequestController extends Controller implements HasMiddleware
 
     public function show(DomainRequest $domainRequest): View
     {
-        $domainRequest->load([
-            'submittedBy',
-            'requestParties' => fn ($query) => $query->orderBy('id'),
-            'requestParties.requestPartyRoles',
-            'requestNameServers' => fn ($query) => $query->orderBy('position'),
-            'processingLogs' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
-            'processingLogs.user',
-        ]);
-
-        return view('registrationRequest.show', ['domainRequest' => $domainRequest]);
+        return view('registrationRequest.show', ['domainRequest' => $domainRequest->loadDetails()]);
     }
 }

@@ -3,6 +3,7 @@
     $navigationItems = match (Auth::user()->role) {
         'admin' => ['Naručioci' => ['customers.index', 'customers.*']],
         'operator' => [
+            'Zahtevi' => ['review-requests.index', 'review-requests.*'],
             'Ekstenzije' => ['domain-extensions.index', 'domain-extensions.*'],
             'Kontakti' => ['contacts.index', 'contacts.*'],
         ],

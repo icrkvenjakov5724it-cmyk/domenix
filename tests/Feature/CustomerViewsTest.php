@@ -92,26 +92,32 @@ class CustomerViewsTest extends TestCase
 
     public function test_navigation_depends_on_the_role(): void
     {
-        $links = [
-            'Naručioci' => route('customers.index'),
-            'Ekstenzije' => route('domain-extensions.index'),
-            'Kontakti' => route('contacts.index'),
-            'Zahtevi' => route('registration-requests.index'),
+        $urls = [
+            'customers' => route('customers.index'),
+            'extensions' => route('domain-extensions.index'),
+            'contacts' => route('contacts.index'),
+            'client requests' => route('registration-requests.index'),
+            'all requests' => route('review-requests.index'),
         ];
         $visible = [
-            'admin' => ['Naručioci'],
-            'operator' => ['Ekstenzije', 'Kontakti'],
-            'client' => ['Zahtevi', 'Kontakti'],
+            'admin' => ['customers' => 'Naručioci'],
+            'operator' => ['all requests' => 'Zahtevi', 'extensions' => 'Ekstenzije', 'contacts' => 'Kontakti'],
+            'client' => ['client requests' => 'Zahtevi', 'contacts' => 'Kontakti'],
         ];
+        $labels = ['Naručioci', 'Ekstenzije', 'Kontakti', 'Zahtevi'];
 
         foreach ($visible as $role => $expected) {
             $response = $this->actingAs(User::factory()->create(['role' => $role]))->get(route('dashboard'));
 
-            foreach ($links as $label => $url) {
+            foreach ($urls as $page => $url) {
                 // Once in the main menu and once in the mobile menu.
-                $count = in_array($label, $expected, true) ? 2 : 0;
-                $this->assertSame($count, substr_count($response->getContent(), 'href="'.$url.'"'), "$role: $label");
-                $count ? $response->assertSee($label) : $response->assertDontSee($label);
+                $count = isset($expected[$page]) ? 2 : 0;
+                $this->assertSame($count, substr_count($response->getContent(), 'href="'.$url.'"'), "$role: $page");
+            }
+
+            $response->assertSee(array_values($expected));
+            foreach (array_diff($labels, $expected) as $label) {
+                $response->assertDontSee($label);
             }
         }
     }
