@@ -5,6 +5,9 @@ namespace App\Services\Registrar;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 
+/**
+ * Any exception from submitRegistration() or fetchOutcome() means that the registrar is not available.
+ */
 interface RegistrarGateway
 {
     /**

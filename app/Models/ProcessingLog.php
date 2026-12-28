@@ -20,6 +20,8 @@ class ProcessingLog extends Model
         'rejected' => 'Zahtev odbijen',
         'corrected' => 'Podaci ispravljeni',
         'forwarded' => 'Prosleđen registru',
+        'forward_failed' => 'Neuspešno prosleđivanje',
+        'outcome_failed' => 'Neuspešno preuzimanje ishoda',
         'registered' => 'Registracija uspešna',
         'failed' => 'Registracija neuspešna',
         'renewed' => 'Produženje uspešno',

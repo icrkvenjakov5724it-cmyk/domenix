@@ -21,7 +21,7 @@ class RequestReviewController extends Controller
     /**
      * Statuses shown when the operator has not chosen any: requests that wait for the operator.
      */
-    private const DEFAULT_STATUSES = ['submitted', 'ready'];
+    private const DEFAULT_STATUSES = ['submitted', 'ready', 'forwarded'];
 
     public function __construct(
         private readonly RequestTransitioner $transitioner,

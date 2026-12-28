@@ -6,15 +6,23 @@ use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Models\User;
 use App\Services\Registrar\RegistrarGateway;
+use App\Services\Registrar\RegistrarUnavailable;
 use App\Services\Registrar\RegistrationOutcome;
 use Carbon\CarbonInterface;
+use Closure;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Sends a reviewed registration to the registrar and records how it ended.
  */
 class RegistrationProcessor
 {
+    public const NOT_FORWARDED = 'Registar trenutno nije dostupan. Zahtev nije prosleđen; pokušajte ponovo.';
+
+    public const OUTCOME_NOT_FETCHED = 'Registar trenutno nije dostupan. Ishod nije preuzet; pokušajte ponovo.';
+
     public function __construct(
         private readonly RequestTransitioner $transitioner,
         private readonly SnapshotRecorder $snapshots,
@@ -22,7 +30,7 @@ class RegistrationProcessor
     ) {}
 
     /**
-     * @throws ValidationException When the request may not be forwarded.
+     * @throws ValidationException When the request may not be forwarded, or the registrar is not available.
      */
     public function forward(DomainRequest $domainRequest, User $operator): void
     {
@@ -30,21 +38,25 @@ class RegistrationProcessor
             throw RequestTransitioner::notAllowed();
         }
 
-        $this->transitioner->transition(
-            $domainRequest,
-            $operator,
-            'forwarded',
-            'forwarded',
-            // The registrar is called last, so when it cannot be reached nothing is saved.
-            alongside: function (DomainRequest $locked, CarbonInterface $now) {
-                $snapshot = $this->snapshots->record($locked, 'sent', $now);
-                $this->registrar->submitRegistration($snapshot->payload);
-            },
-        );
+        try {
+            $this->transitioner->transition(
+                $domainRequest,
+                $operator,
+                'forwarded',
+                'forwarded',
+                // The registrar is called last, so when it is not available everything is rolled back.
+                alongside: function (DomainRequest $locked, CarbonInterface $now) {
+                    $snapshot = $this->snapshots->record($locked, 'sent', $now);
+                    $this->ask(fn () => $this->registrar->submitRegistration($snapshot->payload));
+                },
+            );
+        } catch (RegistrarUnavailable $error) {
+            throw $this->attemptFailed($domainRequest, $operator, 'forward_failed', $error, self::NOT_FORWARDED);
+        }
     }
 
     /**
-     * @throws ValidationException When the request does not wait for an outcome.
+     * @throws ValidationException When the request does not wait for an outcome, or the registrar is not available.
      */
     public function fetchOutcome(DomainRequest $domainRequest, User $operator): RegistrationOutcome
     {
@@ -52,7 +64,11 @@ class RegistrationProcessor
             throw RequestTransitioner::notAllowed();
         }
 
-        $outcome = $this->registrar->fetchOutcome($domainRequest);
+        try {
+            $outcome = $this->ask(fn () => $this->registrar->fetchOutcome($domainRequest));
+        } catch (RegistrarUnavailable $error) {
+            throw $this->attemptFailed($domainRequest, $operator, 'outcome_failed', $error, self::OUTCOME_NOT_FETCHED);
+        }
 
         if ($outcome->registered) {
             $this->transitioner->transition(
@@ -74,6 +90,45 @@ class RegistrationProcessor
         }
 
         return $outcome;
+    }
+
+    /**
+     * Tells errors of the registrar apart from our own, e.g. of the database.
+     *
+     * @throws RegistrarUnavailable
+     */
+    private function ask(Closure $call): mixed
+    {
+        try {
+            return $call();
+        } catch (Throwable $error) {
+            throw RegistrarUnavailable::because($error);
+        }
+    }
+
+    /**
+     * Record the attempt, which leaves the status as it was, and return the exception with the user's message.
+     */
+    private function attemptFailed(
+        DomainRequest $domainRequest,
+        User $operator,
+        string $action,
+        RegistrarUnavailable $error,
+        string $message,
+    ): ValidationException {
+        report($error);
+
+        $domainRequest->processingLogs()->forceCreate([
+            'user_id' => $operator->id,
+            'action' => $action,
+            'from_status' => $domainRequest->status,
+            'to_status' => $domainRequest->status,
+            'note' => Str::limit($error->getMessage(), 1000),
+            'created_at' => now()->startOfSecond(),
+        ]);
+
+        return ValidationException::withMessages(['request' => $message])
+            ->redirectTo(route('review-requests.show', $domainRequest));
     }
 
     private function createDomain(DomainRequest $domainRequest, CarbonInterface $now): void

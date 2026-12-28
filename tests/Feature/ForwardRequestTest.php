@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Models\DomainRole;
+use App\Models\RequestSnapshot;
 use App\Models\User;
 use App\Services\Registrar\RegistrarGateway;
 use App\Services\Registrar\RegistrationOutcome;
@@ -114,10 +115,60 @@ class ForwardRequestTest extends TestCase
         $this->assertUnchanged('submitted');
     }
 
-    public function test_nothing_is_saved_when_the_registrar_cannot_be_reached(): void
+    public function test_request_stays_ready_when_the_registrar_is_not_available(): void
     {
+        $available = false;
         $this->mock(RegistrarGateway::class)
-            ->shouldReceive('submitRegistration')->andThrow(new RuntimeException('Simulated failure'));
+            ->shouldReceive('submitRegistration')->twice()
+            ->andReturnUsing(function () use (&$available) {
+                $available || throw new RuntimeException('Connection timed out');
+            });
+
+        $this->act('forward')
+            ->assertRedirect(route('review-requests.show', $this->request))
+            ->assertSessionHasErrors(['request' => 'Registar trenutno nije dostupan. Zahtev nije prosleđen; pokušajte ponovo.']);
+
+        $this->assertSame('ready', $this->request->fresh()->status);
+        $this->assertSame(['submitted'], $this->request->requestSnapshots()->pluck('kind')->all());
+        $this->assertSame(3, $this->request->processingLogs()->count());
+        $this->assertLastLog('forward_failed', 'ready', 'ready', 'Connection timed out');
+        $this->assertFailureInHistory('Neuspešno prosleđivanje');
+
+        $available = true;
+        $this->act('forward')->assertSessionHasNoErrors();
+        $this->assertSame('forwarded', $this->request->fresh()->status);
+    }
+
+    public function test_request_stays_forwarded_when_the_outcome_cannot_be_fetched(): void
+    {
+        $this->request->update(['status' => 'forwarded']);
+        $available = false;
+        $registrar = $this->mock(RegistrarGateway::class);
+        $registrar->shouldReceive('name')->andReturn(SimulatedRegistrar::NAME);
+        $registrar->shouldReceive('fetchOutcome')->twice()
+            ->andReturnUsing(function () use (&$available) {
+                return $available ? RegistrationOutcome::registered() : throw new RuntimeException('Connection timed out');
+            });
+
+        $this->act('fetch-outcome')
+            ->assertRedirect(route('review-requests.show', $this->request))
+            ->assertSessionHasErrors(['request' => 'Registar trenutno nije dostupan. Ishod nije preuzet; pokušajte ponovo.']);
+
+        $this->assertSame('forwarded', $this->request->fresh()->status);
+        $this->assertNull($this->request->fresh()->failure_reason);
+        $this->assertFalse(Domain::where('registration_request_id', $this->request->id)->exists());
+        $this->assertSame(3, $this->request->processingLogs()->count());
+        $this->assertLastLog('outcome_failed', 'forwarded', 'forwarded', 'Connection timed out');
+        $this->assertFailureInHistory('Neuspešno preuzimanje ishoda');
+
+        $available = true;
+        $this->act('fetch-outcome')->assertSessionHasNoErrors();
+        $this->assertSame('registered', $this->request->fresh()->status);
+    }
+
+    public function test_our_own_error_is_not_reported_as_an_unavailable_registrar(): void
+    {
+        RequestSnapshot::creating(fn () => throw new RuntimeException('Simulated failure'));
 
         $this->act('forward')->assertServerError();
 
@@ -296,6 +347,19 @@ class ForwardRequestTest extends TestCase
             [$action, $from, $to, $this->milica->id, $note],
             [$log->action, $log->from_status, $log->to_status, $log->user_id, $log->note],
         );
+    }
+
+    /**
+     * The operator sees the error message, the client only that the attempt failed.
+     */
+    private function assertFailureInHistory(string $label): void
+    {
+        $this->get(route('review-requests.show', $this->request))
+            ->assertSeeInOrder(['Registar trenutno nije dostupan.', 'Istorija obrade', $label, 'Connection timed out']);
+        $this->actingAs($this->marija)->get(route('registration-requests.show', $this->request))
+            ->assertSee($label)
+            ->assertDontSee('Connection timed out');
+        $this->actingAs($this->milica);
     }
 
     /**
