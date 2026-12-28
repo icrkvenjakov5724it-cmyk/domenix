@@ -15,12 +15,15 @@ class ProcessingLog extends Model
      */
     public const ACTION_LABELS = [
         'submitted' => 'Zahtev podnet',
-        'ready' => 'Zahtev pripremljen za slanje',
-        'forwarded' => 'Zahtev prosleđen registru',
-        'registered' => 'Registracija potvrđena',
-        'renewed' => 'Produženje potvrđeno',
+        'ready' => 'Označen kao spreman za prosleđivanje',
+        'returned' => 'Vraćen na pregled',
         'rejected' => 'Zahtev odbijen',
-        'failed' => 'Registar nije izvršio zahtev',
+        'corrected' => 'Podaci ispravljeni',
+        'forwarded' => 'Prosleđen registru',
+        'registered' => 'Registracija uspešna',
+        'failed' => 'Registracija neuspešna',
+        'renewed' => 'Produženje uspešno',
+        'renewal_failed' => 'Produženje neuspešno',
     ];
 
     /**

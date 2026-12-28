@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 class RequestSnapshot extends Model
 {
@@ -41,6 +43,21 @@ class RequestSnapshot extends Model
             'payload' => 'array',
             'created_at' => 'timestamp',
         ];
+    }
+
+    /**
+     * The contacts from the snapshot, as unsaved copies that are shown like those of the request.
+     *
+     * @return Collection<int, RequestParty>
+     */
+    public function parties(): Collection
+    {
+        return collect($this->payload['parties'])->map(
+            fn (array $party) => (new RequestParty(Arr::except($party, 'roles')))->setRelation(
+                'requestPartyRoles',
+                collect($party['roles'])->map(fn (string $role) => new RequestPartyRole(['role' => $role])),
+            ),
+        );
     }
 
     public function domainRequest(): BelongsTo
