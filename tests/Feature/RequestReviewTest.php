@@ -126,8 +126,10 @@ class RequestReviewTest extends TestCase
         $this->assertUnchanged($this->submitted);
     }
 
-    public function test_list_shows_submitted_and_ready_requests_by_default(): void
+    public function test_list_shows_requests_that_wait_for_the_operator_by_default(): void
     {
+        $forwarded = DomainRequest::factory()->create(['status' => 'forwarded', 'submitted_at' => now()->subYear()]);
+
         $response = $this->get(route('review-requests.index'))
             ->assertOk()
             ->assertSeeInOrder([
@@ -137,8 +139,8 @@ class RequestReviewTest extends TestCase
                 "#{$this->ready->id}", 'kafedunav.rs', 'Spreman za prosleđivanje',
             ], false);
 
-        $this->assertListed([$this->submitted->id, $this->ready->id], $response);
-        $this->assertSame(['submitted', 'ready'], $this->checkedStatuses($response));
+        $this->assertListed([$this->submitted->id, $this->ready->id, $forwarded->id], $response);
+        $this->assertSame(['submitted', 'ready', 'forwarded'], $this->checkedStatuses($response));
     }
 
     public function test_list_is_filtered_by_status(): void
@@ -194,8 +196,8 @@ class RequestReviewTest extends TestCase
     }
 
     #[TestWith(['submitted', ['mark-ready', 'reject']])]
-    #[TestWith(['ready', ['return-to-review']])]
-    #[TestWith(['forwarded', []])]
+    #[TestWith(['ready', ['forward', 'return-to-review']])]
+    #[TestWith(['forwarded', ['fetch-outcome']])]
     #[TestWith(['rejected', []])]
     #[TestWith(['registered', []])]
     #[TestWith(['failed', []])]
@@ -288,7 +290,7 @@ class RequestReviewTest extends TestCase
     {
         $response = $this->get(route('review-requests.show', $request))->assertOk();
 
-        foreach (['mark-ready', 'return-to-review', 'reject'] as $action) {
+        foreach (['mark-ready', 'return-to-review', 'reject', 'forward', 'fetch-outcome'] as $action) {
             $url = 'action="'.route("review-requests.$action", $request).'"';
             in_array($action, $offered, true)
                 ? $response->assertSee($url, false)

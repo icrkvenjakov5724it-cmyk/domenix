@@ -128,7 +128,7 @@ class StoreRegistrationTest extends TestCase
             $this->assertSame($snapshot->domainRequest->fullName(), $demo['full_name']);
             $this->assertTrue(array_is_list($demo['parties']) && array_is_list($demo['name_servers']));
             $this->assertEqualsCanonicalizing(
-                ['registrant', 'admin', 'tech', 'billing'],
+                [...$snapshot->kind === 'sent' ? [] : ['billing'], 'registrant', 'admin', 'tech'],
                 array_merge(...array_column($demo['parties'], 'roles')),
             );
 

@@ -43,6 +43,8 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
             Route::post('/{domainRequest}/mark-ready', 'markReady')->name('mark-ready');
             Route::post('/{domainRequest}/return-to-review', 'returnToReview')->name('return-to-review');
             Route::post('/{domainRequest}/reject', 'reject')->name('reject');
+            Route::post('/{domainRequest}/forward', 'forward')->name('forward');
+            Route::post('/{domainRequest}/fetch-outcome', 'fetchOutcome')->name('fetch-outcome');
         });
 });
 

@@ -23,7 +23,7 @@ class RequestCorrector
     {
         if (! $domainRequest->canBeCorrected()) {
             // Not simply back: the previous page may be the form, which would redirect again.
-            throw ValidationException::withMessages(['request' => RequestTransitioner::NOT_ALLOWED])
+            throw RequestTransitioner::notAllowed()
                 ->redirectTo(route('review-requests.show', $domainRequest));
         }
     }
