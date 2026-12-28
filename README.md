@@ -1,66 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+git # Domenix
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem za podnošenje i obradu zahteva za registraciju internet domena.
+Projekat iz predmeta Uvod u softversko inženjerstvo (RAF, 2026/27).
 
-## About Laravel
+Autorka: Isidora Crkvenjakov, 057/2024
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Klijent podnosi zahtev za registraciju domena (naziv, ekstenzija, vlasnik i kontakti, DNS serveri).
+Operater proverava zahtev, ispravlja podatke, odbija ga ili ga prosleđuje registru i preuzima ishod.
+Registar je simuliran, sa ponovljivim ishodima. Administrator vodi korisničke naloge i naručioce.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Okruženje
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Projekat se pokreće u istom okruženju kao na vežbama (XAMPP na Windows-u), bez Docker-a.
 
-## Learning Laravel
+| Alat | Verzija |
+|---|---|
+| XAMPP | 8.2.12 (PHP 8.2.12, MariaDB 10.4.32, Apache 2.4.58) |
+| Composer | 2.x |
+| Node.js / npm | 24.x / 11.x |
+| Git | 2.x |
+| Laravel | 12 (Breeze za prijavu, Sanctum za API) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+PHP proširenja koja moraju biti uključena u `C:\xampp\php\php.ini`: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`,
+a za testove i `pdo_sqlite` i `sqlite3` (testovi rade nad SQLite bazom u memoriji).
+Provera: `php -m`. Ako proširenje nedostaje, ukloni `;` ispred reda `extension=...` u `php.ini`.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Pokretanje svežeg klona
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. U XAMPP Control Panel-u pokreni **MySQL** (i **Apache**, ako koristiš phpMyAdmin).
+2. Preuzmi projekat i instaliraj zavisnosti:
 
-## Laravel Sponsors
+   ```
+   git clone https://github.com/icrkvenjakov5724it-cmyk/domenix.git
+   cd domenix
+   composer install
+   npm install
+   npm run build
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+3. Napravi `.env` i ključ aplikacije:
 
-### Premium Partners
+   ```
+   copy .env.example .env
+   php artisan key:generate
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   `.env.example` je podešen za XAMPP: `DB_CONNECTION=mariadb`, baza `domenix`, korisnik `root` bez lozinke, jezik `sr`.
 
-## Contributing
+4. Napravi bazu i napuni je demo podacima:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```
+   php artisan migrate --seed
+   ```
 
-## Code of Conduct
+   Ako baza `domenix` ne postoji, komanda nudi da je napravi (odgovori `yes`).
+   Bazu možeš napraviti i u phpMyAdmin-u, sa kodnom stranom `utf8mb4_unicode_ci`.
+   Za vraćanje na početne demo podatke: `php artisan migrate:fresh --seed` (briše sve podatke).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. Pokreni aplikaciju:
 
-## Security Vulnerabilities
+   ```
+   php artisan serve
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   Aplikacija je na http://127.0.0.1:8000. Zaustavljanje: `Ctrl+C` u terminalu.
+   Tokom izmena izgleda umesto `npm run build` može da radi `npm run dev` u drugom terminalu.
 
-## License
+## Demo nalozi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Lozinka za sve naloge je `password`. Podaci su izmišljeni.
+
+| E-adresa | Uloga | Naručilac |
+|---|---|---|
+| `admin@domenix.test` | administrator | — |
+| `marija.petrovic@alfapro.test` | klijent | Alfapro IT d.o.o. |
+| `dragan.djordjevic@stolarija.test` | klijent | Stolarska radionica Đorđević |
+| `milica.markovic@domenix.test` | operater | — |
+| `petar.ilic@domenix.test` | operater, **neaktivan** | — |
+
+Demo podaci sadrže šest ekstenzija (`.info` je neaktivna), kontakte oba naručioca, četiri domena
+(aktivan, istekao u grace periodu, čeka brisanje, obrisan) i zahteve u statusima
+Podnet, Spreman za prosleđivanje, Odbijen i Registracija neuspešna.
+
+Simulirani registar:
+- nazivi `admin`, `alfa`, `registar`, `rnids`, `test` i `www` su rezervisani (`config/domenix.php`);
+- naziv koji počinje sa `fail-` daje neuspešnu registraciju;
+- svaki drugi dostupan naziv se uspešno registruje.
+
+**Ove seedere ne pokretati na javnom serveru**, jer prave administratora sa poznatom lozinkom.
+
+## Slučajevi upotrebe u aplikaciji
+
+| Slučaj upotrebe | Uloga | Rute | Kontroler |
+|---|---|---|---|
+| UC1 Podnošenje zahteva za registraciju | klijent | `registration-requests.*` | `RegistrationRequestController` |
+| UC2 Pregled i odlučivanje o zahtevu | operater | `review-requests.index`, `show`, `edit`, `update`, `ready`, `return`, `reject` | `RequestReviewController` |
+| UC3 Prosleđivanje i ishod registracije | operater | `review-requests.forward`, `outcome` | `RequestReviewController` |
+
+CRUD resursi: korisnici (`UserController`, administrator), naručioci (`CustomerController`, administrator),
+ekstenzije (`DomainExtensionController`, operater), kontakti (`ContactController`, klijent i operater).
+Spisak svih ruta: `php artisan route:list`.
+
+## REST API: katalog ekstenzija
+
+| Metoda | Ruta | Pristup | Uspeh |
+|---|---|---|---|
+| GET | `/api/domain-extensions` | javno | 200, lista u `data` |
+| GET | `/api/domain-extensions/{id}` | javno | 200 |
+| POST | `/api/domain-extensions` | token aktivnog operatera | 201 |
+| PUT | `/api/domain-extensions/{id}` | token aktivnog operatera | 200 |
+| DELETE | `/api/domain-extensions/{id}` | token aktivnog operatera | 204 |
+
+Greške: 401 bez tokena, 403 za drugu ulogu ili neaktivan nalog, 404 nepostojeći zapis,
+409 brisanje korišćene ekstenzije, 422 greška validacije. Poruke su na srpskom, u JSON-u.
+
+Token za operatera se pravi u `php artisan tinker`:
+
+```
+App\Models\User::where('email', 'milica.markovic@domenix.test')->first()->createToken('demo')->plainTextToken
+```
+
+Primeri (PowerShell, dok radi `php artisan serve`):
+
+```
+curl.exe -i http://127.0.0.1:8000/api/domain-extensions
+curl.exe -i -X POST http://127.0.0.1:8000/api/domain-extensions -H "Accept: application/json" -H "Authorization: Bearer TOKEN" -d "name=edu.rs" -d "description=Obrazovne ustanove" -d "is_active=1"
+```
+
+## Testovi i stil koda
+
+```
+php artisan test
+php artisan test --filter=StoreRegistrationTest
+php artisan test tests/Unit/DomainLabelTest.php
+vendor/bin/pint --test
+```
+
+Prva komanda pokreće sve testove, druga i treća jedan test. Pint proverava stil koda bez izmena
+(`vendor/bin/pint` bez `--test` ispravlja stil).
+
+GitHub Actions (`.github/workflows/ci.yml`) pri svakom push-u na bilo koju granu i pri pull request-u
+pokreće Pint i testove. Ako bilo šta padne, CI status je neuspešan.
+
+## Licenca
+
+MIT, videti [LICENSE](LICENSE).
