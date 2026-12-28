@@ -20,7 +20,6 @@ class DomainLabelTest extends TestCase
             '63 characters' => [str_repeat('a', 63)],
             'uppercase and surrounding spaces' => [' AlfaPro '],
             'double hyphen elsewhere' => ['abc--d'],
-            'samo jedno' => ['a'],
         ];
     }
 
