@@ -27,4 +27,12 @@ return [
      */
     'grace_days' => 30,
 
+    /*
+     * Full names of domains whose renewal the simulated registrar refuses: it stands for a domain
+     * that is locked at the registrar.
+     */
+    'locked_domains' => [
+        'kafedunav.net',
+    ],
+
 ];

@@ -77,12 +77,20 @@ class DomainSeeder extends Seeder
                 'forwarded' => $now->copy()->subDays(5)->addHour(),
                 'failed' => $now->copy()->subDays(5)->addHours(2),
             ], reason: 'Registar je odbio registraciju (simulirani neuspeh).');
+
+            // Locked at the simulated registrar (config/domenix.php). Last, so the numbers of the others stay the same.
+            $this->seedRegisteredDomain(
+                'kafedunav',
+                'net',
+                $now->copy()->addDays(300),
+                registrant: 'kontakt@kafedunav.test',
+            );
         });
     }
 
     private function demoDomainsExist(): bool
     {
-        $demoDomains = [['alfapro', 'rs'], ['kafedunav', 'com'], ['staraakcija', 'net'], ['stari-sajt', 'org']];
+        $demoDomains = [['alfapro', 'rs'], ['kafedunav', 'com'], ['staraakcija', 'net'], ['stari-sajt', 'org'], ['kafedunav', 'net']];
 
         foreach ($demoDomains as [$label, $extension]) {
             $exists = Domain::where('label', $label)

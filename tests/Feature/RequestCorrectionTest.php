@@ -208,6 +208,8 @@ class RequestCorrectionTest extends TestCase
     public function test_renewal_has_nothing_to_correct(): void
     {
         $this->request->update(['type' => 'renewal', 'domain_id' => 1]);
+        // The copies of a registration have other data than those of a renewal.
+        $this->request->requestSnapshots()->delete();
 
         $this->get(route('review-requests.show', $this->request))->assertOk()->assertDontSee('Ispravi podatke');
         $this->get(route('review-requests.edit', $this->request))->assertSessionHasErrors(['request' => self::NOT_ALLOWED]);

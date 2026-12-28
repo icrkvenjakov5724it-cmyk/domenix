@@ -1,8 +1,8 @@
 @php
     $cardClass = 'p-4 sm:p-8 bg-white shadow sm:rounded-lg';
     $canMarkReady = $domainRequest->canTransitionTo('ready');
-    $canForward = $domainRequest->canBeForwarded();
-    $canFetchOutcome = $domainRequest->canTransitionTo('registered');
+    $canForward = $domainRequest->canTransitionTo('forwarded');
+    $canFetchOutcome = $domainRequest->canTransitionTo('registered') || $domainRequest->canTransitionTo('renewed');
     $canReturn = $domainRequest->canTransitionTo('submitted');
     $canCorrect = $domainRequest->canBeCorrected();
     $canReject = $domainRequest->canTransitionTo('rejected');

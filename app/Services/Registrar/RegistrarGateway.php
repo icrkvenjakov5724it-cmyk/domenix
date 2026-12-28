@@ -6,7 +6,7 @@ use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 
 /**
- * Any exception from submitRegistration() or fetchOutcome() means that the registrar is not available.
+ * Any exception from the submit and fetch methods means that the registrar is not available.
  */
 interface RegistrarGateway
 {
@@ -33,4 +33,16 @@ interface RegistrarGateway
      * Ask how a registration that was sent has ended.
      */
     public function fetchOutcome(DomainRequest $request): RegistrationOutcome;
+
+    /**
+     * Send a renewal; whether it succeeded is learned later, from fetchRenewalOutcome().
+     *
+     * @param  array<string, mixed>  $payload  The payload of the "sent" snapshot.
+     */
+    public function submitRenewal(array $payload): void;
+
+    /**
+     * Ask how a renewal that was sent has ended.
+     */
+    public function fetchRenewalOutcome(DomainRequest $request): RenewalOutcome;
 }

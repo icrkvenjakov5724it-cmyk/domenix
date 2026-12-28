@@ -19,4 +19,12 @@ class DomainPolicy
     {
         return $user->isClient() && $user->customer_id === $domain->customer_id;
     }
+
+    /**
+     * Whether the domain itself can be renewed is decided by RenewalCalculator.
+     */
+    public function renew(User $user, Domain $domain): bool
+    {
+        return $this->view($user, $domain);
+    }
 }

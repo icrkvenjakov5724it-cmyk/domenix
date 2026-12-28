@@ -1,13 +1,16 @@
 {{-- Needs $domainRequest; the operator's page also sets $forOperator. --}}
 @php
+    $renewal = $domainRequest->renewalSnapshot();
     $details = [
         ...(($forOperator ?? false) ? ['Naručilac' => $domainRequest->customer->name] : []),
         'Naziv domena' => $domainRequest->fullName(),
         'Tip' => $domainRequest->typeLabel(),
         'Period' => \App\Models\DomainRequest::yearsLabel($domainRequest->years),
+        ...($renewal?->renewalDates($domainRequest->status === 'renewed') ?? []),
         'Datum podnošenja' => $domainRequest->submitted_at->format('d.m.Y.'),
         'Podnosilac' => $domainRequest->submittedBy->name,
     ];
+    $notRenewed = $renewal && in_array($domainRequest->status, ['rejected', 'failed'], true);
     [$reasonTitle, $reason] = match ($domainRequest->status) {
         'rejected' => ['Obrazloženje odbijanja', $domainRequest->rejection_reason],
         'failed' => ['Razlog neuspeha', $domainRequest->failure_reason],
@@ -29,10 +32,20 @@
             <div>
                 <dt class="text-sm text-gray-500">{{ $label }}</dt>
                 <dd class="mt-1 break-words text-gray-900">{{ $value }}</dd>
+                @if ($notRenewed && $label === 'Traženi novi istek')
+                    <dd class="mt-1 text-sm text-gray-600">Domen nije produžen; istek je ostao {{ $details['Postojeći istek'] }}</dd>
+                @endif
             </div>
         @endforeach
     </dl>
 </section>
+
+@if ($renewal)
+    <section class="{{ $cardClass }}">
+        <h3 class="text-lg font-medium text-gray-900">Platilac</h3>
+        <x-payer class="mt-4" :contact="$renewal->parties()->sole()" />
+    </section>
+@endif
 
 {{-- A renewal does not change the contacts or the name servers. --}}
 @if ($domainRequest->type === 'registration')

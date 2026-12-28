@@ -48,6 +48,20 @@ class SimulatedRegistrar implements RegistrarGateway
         };
     }
 
+    /**
+     * Nothing is kept, as with registrations.
+     */
+    public function submitRenewal(array $payload): void {}
+
+    public function fetchRenewalOutcome(DomainRequest $request): RenewalOutcome
+    {
+        return match (true) {
+            in_array($request->domain->fullName(), config('domenix.locked_domains'), true) => RenewalOutcome::failed('Domen je zaključan kod registra; produženje nije moguće.'),
+            $request->domain->status() === 'deleted' => RenewalOutcome::failed('Domen je u međuvremenu obrisan.'),
+            default => RenewalOutcome::renewed(),
+        };
+    }
+
     private function isRegistered(string $label, int $extensionId): bool
     {
         return Domain::where('label', $label)

@@ -105,16 +105,6 @@ class ForwardRequestTest extends TestCase
         $this->assertUnchanged($status);
     }
 
-    public function test_renewal_may_not_be_forwarded_as_a_registration(): void
-    {
-        $this->request->update(['type' => 'renewal', 'status' => 'submitted', 'domain_id' => 1]);
-
-        $this->get(route('review-requests.show', $this->request))->assertOk()->assertDontSee('Prosledi registru');
-        $this->act('forward')->assertSessionHasErrors(['request' => self::NOT_ALLOWED]);
-
-        $this->assertUnchanged('submitted');
-    }
-
     public function test_request_stays_ready_when_the_registrar_is_not_available(): void
     {
         $available = false;

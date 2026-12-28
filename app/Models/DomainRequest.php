@@ -115,14 +115,6 @@ class DomainRequest extends Model
     }
 
     /**
-     * Only for registrations; a renewal is sent to the registrar without a review, and in another way.
-     */
-    public function canBeForwarded(): bool
-    {
-        return $this->type === 'registration' && $this->canTransitionTo('forwarded');
-    }
-
-    /**
      * Contacts and name servers may be corrected until the review is finished; a renewal has neither.
      */
     public function canBeCorrected(): bool
@@ -143,6 +135,16 @@ class DomainRequest extends Model
             'processingLogs' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
             'processingLogs.user',
         ]);
+    }
+
+    /**
+     * What the client asked for when submitting the renewal; null for registrations.
+     */
+    public function renewalSnapshot(): ?RequestSnapshot
+    {
+        return $this->type === 'renewal'
+            ? $this->requestSnapshots()->where('kind', 'submitted')->first()
+            : null;
     }
 
     /**

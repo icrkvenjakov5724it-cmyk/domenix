@@ -43,14 +43,14 @@ class DatabaseSeederTest extends TestCase
         $this->assertDatabaseCount('customers', 2);
         $this->assertDatabaseCount('users', 5);
         $this->assertDatabaseCount('contacts', 5);
-        $this->assertDatabaseCount('domain_requests', 8);
-        $this->assertDatabaseCount('domains', 4);
+        $this->assertDatabaseCount('domain_requests', 9);
+        $this->assertDatabaseCount('domains', 5);
     }
 
     public function test_demo_requests_and_domains_are_seeded(): void
     {
-        $this->assertDatabaseCount('domain_requests', 8);
-        $this->assertDatabaseCount('domains', 4);
+        $this->assertDatabaseCount('domain_requests', 9);
+        $this->assertDatabaseCount('domains', 5);
 
         foreach (Domain::with('domainRoles')->get() as $domain) {
             $this->assertEqualsCanonicalizing(
@@ -81,10 +81,29 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame('Kafe Dunav d.o.o.', $registrant->company_name);
     }
 
+    public function test_kafedunav_net_is_active_and_locked_at_the_registrar(): void
+    {
+        $domain = $this->demoRequest('kafedunav', 'net')->hasOne(Domain::class, 'registration_request_id')->sole();
+
+        $this->assertSame('Alfapro IT d.o.o.', $domain->customer->name);
+        $this->assertSame('active', $domain->status());
+        $this->assertEqualsWithDelta(now()->addDays(300)->timestamp, $domain->expires_at->timestamp, 60);
+        $this->assertEquals(
+            [
+                'registrant' => 'kontakt@kafedunav.test',
+                'admin' => 'marija.petrovic@alfapro.test',
+                'tech' => 'jovan.nikolic@alfapro.test',
+                'billing' => 'office@alfapro.test',
+            ],
+            $domain->domainRoles->mapWithKeys(fn ($role) => [$role->role => $role->contact->email])->all(),
+        );
+        $this->assertSame([$domain->fullName()], config('domenix.locked_domains'));
+    }
+
     public function test_dns_is_active_only_for_domains_with_name_servers_that_are_not_deleted(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['alfapro', 'kafedunav'],
+            ['alfapro', 'kafedunav', 'kafedunav'],
             Domain::where('dns_active', true)->pluck('label')->all(),
         );
         $this->assertFalse(Domain::where('label', 'stari-sajt')->sole()->dns_active);
@@ -115,6 +134,7 @@ class DatabaseSeederTest extends TestCase
     {
         $expected = [
             'alfapro.rs' => [['submitted', 'ready', 'forwarded', 'registered'], ['submitted', 'sent']],
+            'kafedunav.net' => [['submitted', 'ready', 'forwarded', 'registered'], ['submitted', 'sent']],
             'alfaprodizajn.rs' => [['submitted'], ['submitted']],
             'kafedunav.rs' => [['submitted', 'ready'], ['submitted']],
             'alfa-pro.co.rs' => [['submitted', 'rejected'], ['submitted']],

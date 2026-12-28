@@ -21,6 +21,7 @@ class DomainViewsTest extends TestCase
     private const STATUSES = [
         'alfapro.rs' => 'active',
         'kafedunav.com' => 'grace',
+        'kafedunav.net' => 'active',
         'staraakcija.net' => 'pending_deletion',
         'stari-sajt.org' => 'deleted',
     ];
@@ -43,7 +44,7 @@ class DomainViewsTest extends TestCase
 
     public function test_marija_sees_the_demo_domains_with_their_statuses(): void
     {
-        $alfapro = $this->domain('alfapro');
+        $alfapro = $this->domain('alfapro.rs');
 
         $response = $this->actingAs($this->marija)->get(route('domains.index'))
             ->assertOk()
@@ -67,12 +68,12 @@ class DomainViewsTest extends TestCase
             ->assertSee('Nemate registrovanih domena.')
             ->assertDontSee('alfapro.rs');
 
-        $this->get(route('domains.show', $this->domain('alfapro')))->assertForbidden();
+        $this->get(route('domains.show', $this->domain('alfapro.rs')))->assertForbidden();
     }
 
     public function test_domain_shows_the_directory_and_the_sent_data(): void
     {
-        $domain = $this->domain('alfapro');
+        $domain = $this->domain('alfapro.rs');
 
         $html = $this->actingAs($this->marija)->get(route('domains.show', $domain))
             ->assertOk()
@@ -93,7 +94,7 @@ class DomainViewsTest extends TestCase
     public function test_note_is_shown_when_the_directory_differs_from_the_sent_data(): void
     {
         $this->actingAs($this->marija);
-        $url = route('domains.show', $this->domain('kafedunav'));
+        $url = route('domains.show', $this->domain('kafedunav.com'));
 
         // This contact is only for billing, which is not sent.
         Contact::where('email', 'office@alfapro.test')->sole()->update(['phone' => '011/111']);
@@ -109,7 +110,7 @@ class DomainViewsTest extends TestCase
 
     public function test_renewals_are_listed_with_the_registration(): void
     {
-        $domain = $this->domain('alfapro');
+        $domain = $this->domain('alfapro.rs');
         $renewal = $this->renewal($domain, 'submitted');
 
         $this->actingAs($this->marija)->get(route('domains.show', $domain))->assertSeeInOrder([
@@ -125,14 +126,14 @@ class DomainViewsTest extends TestCase
             ->assertOk()
             ->assertSee(['Naručilac', 'Alfapro IT d.o.o.', $other->customer->name]);
 
-        $this->assertCount(5, $response->viewData('domains'));
-        $this->get(route('review-domains.show', $this->domain('alfapro')))
+        $this->assertCount(6, $response->viewData('domains'));
+        $this->get(route('review-domains.show', $this->domain('alfapro.rs')))
             ->assertOk()
             ->assertSee(['Naručilac', 'Podaci iz imenika', 'Podaci poslati registru'])
-            ->assertSee(route('review-requests.show', $this->domain('alfapro')->registration_request_id));
+            ->assertSee(route('review-requests.show', $this->domain('alfapro.rs')->registration_request_id));
     }
 
-    #[TestWith(['active', 'alfapro.rs'])]
+    #[TestWith(['active', 'alfapro.rs, kafedunav.net'])]
     #[TestWith(['grace', 'kafedunav.com'])]
     #[TestWith(['pending_deletion', 'staraakcija.net'])]
     #[TestWith(['deleted', 'stari-sajt.org'])]
@@ -143,20 +144,20 @@ class DomainViewsTest extends TestCase
             ->assertOk()
             ->viewData('domains');
 
-        $this->assertSame([$expected], $domains->map(fn (Domain $domain) => $domain->fullName())->all());
+        $this->assertSame($expected, $domains->map(fn (Domain $domain) => $domain->fullName())->implode(', '));
     }
 
     public function test_unknown_status_is_ignored(): void
     {
         $this->actingAs($this->milica);
 
-        $this->assertCount(4, $this->get(route('review-domains.index', ['status' => 'x']))->viewData('domains'));
-        $this->assertCount(4, $this->get(route('review-domains.index', ['status' => ['active']]))->viewData('domains'));
+        $this->assertCount(5, $this->get(route('review-domains.index', ['status' => 'x']))->viewData('domains'));
+        $this->assertCount(5, $this->get(route('review-domains.index', ['status' => ['active']]))->viewData('domains'));
     }
 
     public function test_filter_has_the_same_limits_as_the_status(): void
     {
-        $domain = $this->domain('alfapro');
+        $domain = $this->domain('alfapro.rs');
         $expiresAt = $domain->expires_at;
         $moments = [$expiresAt->copy()->subSecond(), $expiresAt, $expiresAt->copy()->addDays(30)->subSecond(), $expiresAt->copy()->addDays(30)];
 
@@ -172,7 +173,7 @@ class DomainViewsTest extends TestCase
 
     public function test_operator_records_a_deletion(): void
     {
-        $domain = $this->domain('staraakcija');
+        $domain = $this->domain('staraakcija.net');
         $domain->update(['dns_active' => true]);
         $show = route('review-domains.show', $domain);
         $this->actingAs($this->milica)->get($show)->assertSee(['Evidentiraj brisanje', 'return confirm(']);
@@ -192,7 +193,7 @@ class DomainViewsTest extends TestCase
     public function test_warning_about_name_servers_is_not_shown_for_a_deleted_domain(): void
     {
         $warning = 'DNS servere možete naknadno podesiti.';
-        $domain = $this->domain('staraakcija');
+        $domain = $this->domain('staraakcija.net');
         $this->assertSame([], $domain->lastSentSnapshot()->payload['name_servers']);
 
         $this->actingAs($this->marija)->get(route('domains.show', $domain))->assertSee($warning);
@@ -204,12 +205,12 @@ class DomainViewsTest extends TestCase
         $this->actingAs($this->marija)->get(route('domains.show', $domain))->assertSee('Nema DNS servera.')->assertDontSee($warning);
     }
 
-    #[TestWith(['alfapro'])]
-    #[TestWith(['kafedunav'])]
-    #[TestWith(['stari-sajt'])]
-    public function test_deletion_is_allowed_only_for_a_domain_that_waits_for_it(string $label): void
+    #[TestWith(['alfapro.rs'])]
+    #[TestWith(['kafedunav.com'])]
+    #[TestWith(['stari-sajt.org'])]
+    public function test_deletion_is_allowed_only_for_a_domain_that_waits_for_it(string $name): void
     {
-        $domain = $this->domain($label);
+        $domain = $this->domain($name);
         $show = route('review-domains.show', $domain);
         $this->actingAs($this->milica)->get($show)->assertDontSee('Evidentiraj brisanje');
 
@@ -227,7 +228,7 @@ class DomainViewsTest extends TestCase
     #[TestWith(['failed', true])]
     public function test_open_renewal_prevents_the_deletion(string $status, bool $allowed): void
     {
-        $domain = $this->domain('staraakcija');
+        $domain = $this->domain('staraakcija.net');
         $this->renewal($domain, $status);
         $page = $this->actingAs($this->milica)->get(route('review-domains.show', $domain));
         $allowed ? $page->assertSee('Evidentiraj brisanje') : $page->assertDontSee('Evidentiraj brisanje');
@@ -240,7 +241,7 @@ class DomainViewsTest extends TestCase
 
     public function test_pages_are_only_for_their_roles(): void
     {
-        $domain = $this->domain('staraakcija');
+        $domain = $this->domain('staraakcija.net');
         $admin = User::where('role', 'admin')->firstOrFail();
 
         foreach ([$this->marija, $admin] as $user) {
@@ -259,9 +260,11 @@ class DomainViewsTest extends TestCase
         $this->assertSame('pending_deletion', $domain->fresh()->status());
     }
 
-    private function domain(string $label): Domain
+    private function domain(string $name): Domain
     {
-        return Domain::where('label', $label)->sole();
+        [$label, $extension] = explode('.', $name, 2);
+
+        return Domain::where('label', $label)->whereRelation('domainExtension', 'name', $extension)->sole();
     }
 
     private function renewal(Domain $domain, string $status): DomainRequest
