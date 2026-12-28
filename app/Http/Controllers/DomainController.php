@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Domain;
+use App\Services\RenewalCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -32,8 +33,11 @@ class DomainController extends Controller implements HasMiddleware
         return view('domain.index', ['domains' => $domains]);
     }
 
-    public function show(Domain $domain): View
+    public function show(Domain $domain, RenewalCalculator $calculator): View
     {
-        return view('domain.show', ['domain' => $domain->load('domainRoles.contact')]);
+        return view('domain.show', [
+            'domain' => $domain->load('domainRoles.contact'),
+            'renewalProblem' => $calculator->problemWithDomain($domain),
+        ]);
     }
 }

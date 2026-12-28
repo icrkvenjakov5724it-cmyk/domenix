@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Contact;
+use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Models\RequestParty;
 use App\Models\RequestPartyRole;
@@ -10,7 +11,7 @@ use App\Models\RequestSnapshot;
 use Carbon\CarbonInterface;
 
 /**
- * Keeps a copy of a registration request as it was at a given moment.
+ * Keeps a copy of a request as it was at a given moment.
  */
 class SnapshotRecorder
 {
@@ -20,7 +21,7 @@ class SnapshotRecorder
     public const SENT_ROLES = ['registrant', 'admin', 'tech'];
 
     /**
-     * The request must already have its parties, roles and name servers saved.
+     * A copy of a registration, which must already have its parties, roles and name servers saved.
      *
      * @param  string  $kind  "submitted" or "sent".
      */
@@ -29,6 +30,30 @@ class SnapshotRecorder
         return $request->requestSnapshots()->forceCreate([
             'kind' => $kind,
             'payload' => $this->payload($request, $kind === 'sent' ? self::SENT_ROLES : array_keys(RequestPartyRole::ROLE_LABELS)),
+            'created_at' => $time,
+        ]);
+    }
+
+    /**
+     * A renewal copies only the billing contact, straight from the domain.
+     */
+    public function recordSubmittedRenewal(
+        DomainRequest $request,
+        Domain $domain,
+        CarbonInterface $newExpiry,
+        CarbonInterface $time,
+    ): RequestSnapshot {
+        $payer = $domain->payer();
+
+        return $request->requestSnapshots()->forceCreate([
+            'kind' => 'submitted',
+            'payload' => [
+                'full_name' => $domain->fullName(),
+                'expires_at' => $domain->expires_at->toDateTimeString(),
+                'years' => $request->years,
+                'new_expires_at' => $newExpiry->toDateTimeString(),
+                'parties' => [['roles' => ['billing'], 'contact_id' => $payer->id, ...$payer->partyData()]],
+            ],
             'created_at' => $time,
         ]);
     }

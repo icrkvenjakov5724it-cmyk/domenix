@@ -146,6 +146,16 @@ class DomainRequest extends Model
     }
 
     /**
+     * What the client asked for when submitting the renewal; null for registrations.
+     */
+    public function renewalSnapshot(): ?RequestSnapshot
+    {
+        return $this->type === 'renewal'
+            ? $this->requestSnapshots()->where('kind', 'submitted')->first()
+            : null;
+    }
+
+    /**
      * The period from 1 to 10 years in words, e.g. "2 godine".
      */
     public static function yearsLabel(int $years): string

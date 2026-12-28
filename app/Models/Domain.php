@@ -154,6 +154,14 @@ class Domain extends Model
     }
 
     /**
+     * The current billing contact.
+     */
+    public function payer(): Contact
+    {
+        return $this->domainRoles()->where('role', 'billing')->sole()->contact;
+    }
+
+    /**
      * Determine if the directory now has other data than the registrar was sent.
      */
     public function differsFrom(RequestSnapshot $sent): bool

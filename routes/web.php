@@ -7,6 +7,7 @@ use App\Http\Controllers\DomainExtensionController;
 use App\Http\Controllers\DomainReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationRequestController;
+use App\Http\Controllers\RenewalController;
 use App\Http\Controllers\RequestReviewController;
 use App\Http\Controllers\UserController;
 use App\Models\DomainExtension;
@@ -71,6 +72,12 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::resource('domains', DomainController::class)->only(['index', 'show']);
+    Route::get('/domains/{domain}/renew', [RenewalController::class, 'create'])
+        ->whereNumber('domain')
+        ->name('domains.renew');
+    Route::post('/domains/{domain}/renew', [RenewalController::class, 'store'])
+        ->whereNumber('domain')
+        ->name('domains.renew.store');
 
     Route::post('/registration-requests/check-availability', [RegistrationRequestController::class, 'checkAvailability'])
         ->name('registration-requests.check-availability');

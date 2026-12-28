@@ -115,7 +115,7 @@ class StoreRegistrationTest extends TestCase
     public function test_demo_snapshots_have_the_same_shape_as_a_new_one(): void
     {
         $demoSnapshots = RequestSnapshot::with('domainRequest')->get();
-        $this->assertCount(13, $demoSnapshots);
+        $this->assertCount(15, $demoSnapshots);
 
         $this->submit()->assertSessionHasNoErrors();
         $new = DomainRequest::where('domain_label', 'alfaprodizajn2')->sole()->requestSnapshots()->sole()->payload;

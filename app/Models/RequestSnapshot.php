@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class RequestSnapshot extends Model
@@ -58,6 +59,19 @@ class RequestSnapshot extends Model
                 collect($party['roles'])->map(fn (string $role) => new RequestPartyRole(['role' => $role])),
             ),
         );
+    }
+
+    /**
+     * Both expiry dates from the snapshot of a renewal, by the names shown to users.
+     *
+     * @return array<string, string>
+     */
+    public function renewalDates(): array
+    {
+        return array_map(fn (string $time) => Carbon::parse($time)->format('d.m.Y.'), [
+            'Postojeći istek' => $this->payload['expires_at'],
+            'Novi istek' => $this->payload['new_expires_at'],
+        ]);
     }
 
     public function domainRequest(): BelongsTo

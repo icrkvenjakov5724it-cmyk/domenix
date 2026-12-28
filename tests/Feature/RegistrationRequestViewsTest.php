@@ -46,7 +46,7 @@ class RegistrationRequestViewsTest extends TestCase
             ], false);
 
         $requests = $response->viewData('domainRequests');
-        $this->assertCount(8, $requests);
+        $this->assertCount(9, $requests);
         $this->assertSame('alfaprodizajn.rs', $requests->first()->fullName());
         $times = $requests->map(fn (DomainRequest $request) => $request->submitted_at->timestamp)->all();
         $this->assertSame(collect($times)->sortDesc()->values()->all(), $times);
@@ -63,7 +63,7 @@ class RegistrationRequestViewsTest extends TestCase
 
     public function test_list_is_paginated(): void
     {
-        DomainRequest::factory()->count(8)->create(['customer_id' => $this->marija->customer_id]);
+        DomainRequest::factory()->count(7)->create(['customer_id' => $this->marija->customer_id]);
 
         $this->assertCount(15, $this->get(route('registration-requests.index'))->viewData('domainRequests'));
         $this->assertCount(1, $this->get(route('registration-requests.index', ['page' => 2]))->viewData('domainRequests'));

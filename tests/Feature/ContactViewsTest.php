@@ -109,15 +109,15 @@ class ContactViewsTest extends TestCase
 
     public function test_details_show_how_often_the_contact_is_used(): void
     {
-        // Billing contact everywhere, and also the registrant for six of the eight requests.
+        // Billing contact everywhere, and also the registrant for six of the nine requests.
         $contact = Contact::where('email', 'office@alfapro.test')->sole();
 
         $this->actingAs($this->milica())
             ->get(route('contacts.show', $contact))
             ->assertOk()
             ->assertSee(['99000001', 'Marija Petrović', '21000 Novi Sad', 'office@alfapro.test', '062/555-0103'])
-            ->assertViewHas('requestsCount', 8)
-            ->assertViewHas('domainsCount', 4);
+            ->assertViewHas('requestsCount', 9)
+            ->assertViewHas('domainsCount', 5);
     }
 
     public function test_changing_a_company_to_a_person_clears_company_fields(): void

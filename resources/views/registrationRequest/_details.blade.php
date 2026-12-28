@@ -1,10 +1,12 @@
 {{-- Needs $domainRequest; the operator's page also sets $forOperator. --}}
 @php
+    $renewal = $domainRequest->renewalSnapshot();
     $details = [
         ...(($forOperator ?? false) ? ['Naručilac' => $domainRequest->customer->name] : []),
         'Naziv domena' => $domainRequest->fullName(),
         'Tip' => $domainRequest->typeLabel(),
         'Period' => \App\Models\DomainRequest::yearsLabel($domainRequest->years),
+        ...($renewal?->renewalDates() ?? []),
         'Datum podnošenja' => $domainRequest->submitted_at->format('d.m.Y.'),
         'Podnosilac' => $domainRequest->submittedBy->name,
     ];
@@ -33,6 +35,13 @@
         @endforeach
     </dl>
 </section>
+
+@if ($renewal)
+    <section class="{{ $cardClass }}">
+        <h3 class="text-lg font-medium text-gray-900">Platilac</h3>
+        <x-payer class="mt-4" :contact="$renewal->parties()->sole()" />
+    </section>
+@endif
 
 {{-- A renewal does not change the contacts or the name servers. --}}
 @if ($domainRequest->type === 'registration')

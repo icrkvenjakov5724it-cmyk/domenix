@@ -78,8 +78,8 @@ Lozinka za sve naloge je `password`. Podaci su izmišljeni.
 | `milica.markovic@domenix.test` | operater | — |
 | `petar.ilic@domenix.test` | operater, **neaktivan** | — |
 
-Demo podaci sadrže šest ekstenzija (`.info` je neaktivna), kontakte oba naručioca, četiri domena
-(aktivan, istekao u grace periodu, čeka brisanje, obrisan) i zahteve u statusima
+Demo podaci sadrže šest ekstenzija (`.info` je neaktivna), kontakte oba naručioca, pet domena
+(dva aktivna, istekao u grace periodu, čeka brisanje, obrisan) i zahteve u statusima
 Podnet, Spreman za prosleđivanje, Odbijen i Registracija neuspešna.
 
 Simulirani registar:
