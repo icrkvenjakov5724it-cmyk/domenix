@@ -22,4 +22,9 @@ return [
         'alfa',
     ],
 
+    /*
+     * Days after the expiry in which a domain can still be renewed; afterwards it waits for deletion.
+     */
+    'grace_days' => 30,
+
 ];

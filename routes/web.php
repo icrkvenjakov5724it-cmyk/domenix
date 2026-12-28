@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DomainController;
 use App\Http\Controllers\DomainExtensionController;
+use App\Http\Controllers\DomainReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationRequestController;
 use App\Http\Controllers\RequestReviewController;
@@ -40,6 +42,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::middleware(['auth', 'role:operator'])->group(function () {
     Route::resource('domain-extensions', DomainExtensionController::class);
 
+    Route::controller(DomainReviewController::class)
+        ->prefix('review-domains')
+        ->name('review-domains.')
+        ->whereNumber('domain')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{domain}', 'show')->name('show');
+            Route::post('/{domain}/record-deletion', 'recordDeletion')->name('record-deletion');
+        });
+
     Route::controller(RequestReviewController::class)
         ->prefix('review-requests')
         ->name('review-requests.')
@@ -58,6 +70,8 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::resource('domains', DomainController::class)->only(['index', 'show']);
+
     Route::post('/registration-requests/check-availability', [RegistrationRequestController::class, 'checkAvailability'])
         ->name('registration-requests.check-availability');
     Route::get('/registration-requests', [RegistrationRequestController::class, 'index'])

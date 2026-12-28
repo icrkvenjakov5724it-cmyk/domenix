@@ -99,11 +99,13 @@ class CustomerViewsTest extends TestCase
             'contacts' => route('contacts.index'),
             'client requests' => route('registration-requests.index'),
             'all requests' => route('review-requests.index'),
+            'client domains' => route('domains.index'),
+            'all domains' => route('review-domains.index'),
         ];
         $visible = [
             'admin' => ['customers' => 'Naručioci', 'users' => 'Korisnici'],
-            'operator' => ['all requests' => 'Zahtevi', 'extensions' => 'Ekstenzije', 'contacts' => 'Kontakti'],
-            'client' => ['client requests' => 'Zahtevi', 'contacts' => 'Kontakti'],
+            'operator' => ['all requests' => 'Zahtevi', 'all domains' => 'Domeni', 'extensions' => 'Ekstenzije', 'contacts' => 'Kontakti'],
+            'client' => ['client requests' => 'Zahtevi', 'client domains' => 'Domeni', 'contacts' => 'Kontakti'],
         ];
         $labels = ['Naručioci', 'Korisnici', 'Ekstenzije', 'Kontakti', 'Zahtevi'];
 
