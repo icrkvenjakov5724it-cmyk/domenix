@@ -8,6 +8,7 @@ use App\Models\Domain;
 use App\Models\DomainExtension;
 use App\Models\DomainRequest;
 use App\Models\User;
+use App\Services\Registrar\SimulatedRegistrar;
 use App\Services\SnapshotRecorder;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
@@ -17,8 +18,6 @@ use Illuminate\Support\Facades\DB;
 class DomainSeeder extends Seeder
 {
     private const NAME_SERVERS = ['ns1.alfapro.rs', 'ns2.alfapro.rs'];
-
-    private const REGISTRAR = 'Simulirani registar';
 
     private Customer $customer;
 
@@ -125,7 +124,7 @@ class DomainSeeder extends Seeder
             'domain_extension_id' => $request->domain_extension_id,
             'registered_at' => $registeredAt,
             'expires_at' => $expiresAt,
-            'registrar_name' => self::REGISTRAR,
+            'registrar_name' => SimulatedRegistrar::NAME,
             'dns_active' => $nameServers !== [] && $deletedAt === null,
             'deleted_from_registry_at' => $deletedAt,
             'deleted_from_registry_by' => $deletedAt ? $this->operator->id : null,

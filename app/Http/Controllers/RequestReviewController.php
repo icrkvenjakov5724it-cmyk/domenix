@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CorrectRequestRequest;
 use App\Http\Requests\RejectRequestRequest;
 use App\Models\DomainRequest;
+use App\Services\RegistrationProcessor;
 use App\Services\RequestCorrector;
 use App\Services\RequestTransitioner;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class RequestReviewController extends Controller
     public function __construct(
         private readonly RequestTransitioner $transitioner,
         private readonly RequestCorrector $corrector,
+        private readonly RegistrationProcessor $processor,
     ) {}
 
     public function index(Request $request): View
@@ -49,7 +51,7 @@ class RequestReviewController extends Controller
     {
         return view('review.show', [
             'domainRequest' => $domainRequest->loadDetails()->load('customer'),
-            'snapshot' => $domainRequest->requestSnapshots()->where('kind', 'submitted')->first(),
+            'snapshots' => $domainRequest->requestSnapshots()->get()->keyBy('kind'),
         ]);
     }
 
@@ -97,6 +99,24 @@ class RequestReviewController extends Controller
         );
 
         return $this->backToRequest($domainRequest, 'je odbijen');
+    }
+
+    public function forward(Request $request, DomainRequest $domainRequest): RedirectResponse
+    {
+        $this->processor->forward($domainRequest, $request->user());
+
+        return $this->backToRequest($domainRequest, 'je prosleđen registru');
+    }
+
+    public function fetchOutcome(Request $request, DomainRequest $domainRequest): RedirectResponse
+    {
+        $outcome = $this->processor->fetchOutcome($domainRequest, $request->user());
+        $redirect = redirect()->route('review-requests.show', $domainRequest);
+
+        // The page shows the reason of a failure.
+        return $outcome->registered
+            ? $redirect->with('success', "Domen {$domainRequest->fullName()} je registrovan.")
+            : $redirect->withErrors(['request' => "Registracija domena {$domainRequest->fullName()} nije uspela."]);
     }
 
     private function backToRequest(DomainRequest $domainRequest, string $outcome): RedirectResponse

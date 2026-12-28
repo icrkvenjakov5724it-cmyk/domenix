@@ -1,6 +1,8 @@
 @php
     $cardClass = 'p-4 sm:p-8 bg-white shadow sm:rounded-lg';
     $canMarkReady = $domainRequest->canTransitionTo('ready');
+    $canForward = $domainRequest->canBeForwarded();
+    $canFetchOutcome = $domainRequest->canTransitionTo('registered');
     $canReturn = $domainRequest->canTransitionTo('submitted');
     $canCorrect = $domainRequest->canBeCorrected();
     $canReject = $domainRequest->canTransitionTo('rejected');
@@ -22,32 +24,25 @@
 
             @include('registrationRequest._details', ['forOperator' => true])
 
-            @if ($snapshot)
-                <section class="{{ $cardClass }}">
-                    <details>
-                        <summary class="cursor-pointer text-lg font-medium text-gray-900">Snimak „podneto“</summary>
-                        <p class="mt-2 text-sm text-gray-500">Podaci kakvi su bili u trenutku podnošenja zahteva.</p>
-                        <dl class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                            <div>
-                                <dt class="text-sm text-gray-500">Naziv domena</dt>
-                                <dd class="mt-1 break-words text-gray-900">{{ $snapshot->payload['full_name'] }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-sm text-gray-500">Period</dt>
-                                <dd class="mt-1 text-gray-900">{{ \App\Models\DomainRequest::yearsLabel($snapshot->payload['years']) }}</dd>
-                            </div>
-                        </dl>
-                        @if ($domainRequest->type === 'registration')
-                            <h4 class="mt-6 font-medium text-gray-900">Kontakti</h4>
-                            <x-request-parties class="mt-2" :parties="$snapshot->parties()" />
-                            <h4 class="mt-6 font-medium text-gray-900">DNS serveri</h4>
-                            <x-request-name-servers class="mt-2" :hostnames="$snapshot->payload['name_servers']" />
-                        @endif
-                    </details>
-                </section>
-            @endif
+            @isset($snapshots['submitted'])
+                @include('review._snapshot', [
+                    'snapshot' => $snapshots['submitted'],
+                    'title' => 'Snimak „podneto“',
+                    'description' => 'Podaci kakvi su bili u trenutku podnošenja zahteva.',
+                    'roles' => \App\Models\RequestPartyRole::ROLE_LABELS,
+                ])
+            @endisset
 
-            @if ($canMarkReady || $canCorrect || $canReturn || $canReject)
+            @isset($snapshots['sent'])
+                @include('review._snapshot', [
+                    'snapshot' => $snapshots['sent'],
+                    'title' => 'Snimak „poslato“',
+                    'description' => 'Podaci koji su poslati registru. Finansijski kontakt se ne šalje.',
+                    'roles' => \Illuminate\Support\Arr::only(\App\Models\RequestPartyRole::ROLE_LABELS, \App\Services\SnapshotRecorder::SENT_ROLES),
+                ])
+            @endisset
+
+            @if ($canMarkReady || $canCorrect || $canForward || $canFetchOutcome || $canReturn || $canReject)
                 <section class="{{ $cardClass }}">
                     <h3 class="text-lg font-medium text-gray-900">Radnje</h3>
 
@@ -60,6 +55,20 @@
 
                     @if ($canCorrect)
                         <a href="{{ route('review-requests.edit', $domainRequest) }}" class="mt-4 inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">Ispravi podatke</a>
+                    @endif
+
+                    @if ($canForward)
+                        <form method="POST" action="{{ route('review-requests.forward', $domainRequest) }}" class="mt-4">
+                            @csrf
+                            <x-primary-button>Prosledi registru</x-primary-button>
+                        </form>
+                    @endif
+
+                    @if ($canFetchOutcome)
+                        <form method="POST" action="{{ route('review-requests.fetch-outcome', $domainRequest) }}" class="mt-4">
+                            @csrf
+                            <x-primary-button>Preuzmi ishod</x-primary-button>
+                        </form>
                     @endif
 
                     @if ($canReturn)

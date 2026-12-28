@@ -194,8 +194,8 @@ class RequestReviewTest extends TestCase
     }
 
     #[TestWith(['submitted', ['mark-ready', 'reject']])]
-    #[TestWith(['ready', ['return-to-review']])]
-    #[TestWith(['forwarded', []])]
+    #[TestWith(['ready', ['forward', 'return-to-review']])]
+    #[TestWith(['forwarded', ['fetch-outcome']])]
     #[TestWith(['rejected', []])]
     #[TestWith(['registered', []])]
     #[TestWith(['failed', []])]
@@ -288,7 +288,7 @@ class RequestReviewTest extends TestCase
     {
         $response = $this->get(route('review-requests.show', $request))->assertOk();
 
-        foreach (['mark-ready', 'return-to-review', 'reject'] as $action) {
+        foreach (['mark-ready', 'return-to-review', 'reject', 'forward', 'fetch-outcome'] as $action) {
             $url = 'action="'.route("review-requests.$action", $request).'"';
             in_array($action, $offered, true)
                 ? $response->assertSee($url, false)
