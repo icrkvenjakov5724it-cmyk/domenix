@@ -1,7 +1,10 @@
 @php
     // Label => [route name, routes on which the item is active]; mirrors the role middleware in routes/web.php.
     $navigationItems = match (Auth::user()->role) {
-        'admin' => ['Naručioci' => ['customers.index', 'customers.*']],
+        'admin' => [
+            'Naručioci' => ['customers.index', 'customers.*'],
+            'Korisnici' => ['users.index', 'users.*'],
+        ],
         'operator' => [
             'Zahtevi' => ['review-requests.index', 'review-requests.*'],
             'Ekstenzije' => ['domain-extensions.index', 'domain-extensions.*'],
