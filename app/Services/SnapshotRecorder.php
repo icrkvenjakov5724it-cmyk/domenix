@@ -59,6 +59,22 @@ class SnapshotRecorder
     }
 
     /**
+     * What the registrar gets for a renewal; the payer stays between us and the customer.
+     */
+    public function recordSentRenewal(DomainRequest $request, Domain $domain, CarbonInterface $time): RequestSnapshot
+    {
+        return $request->requestSnapshots()->forceCreate([
+            'kind' => 'sent',
+            'payload' => [
+                'full_name' => $domain->fullName(),
+                'expires_at' => $domain->expires_at->toDateTimeString(),
+                'years' => $request->years,
+            ],
+            'created_at' => $time,
+        ]);
+    }
+
+    /**
      * @param  list<string>  $roles  Contacts with none of these roles are left out.
      * @return array<string, mixed>
      */

@@ -206,7 +206,7 @@ class RenewalSubmissionTest extends TestCase
         $domain->update(['expires_at' => now()->addYears(5)]);
         Contact::where('email', 'office@alfapro.test')->sole()->update(['company_name' => 'Drugi naziv']);
 
-        $expected = ['alfapro.rs', 'Produženje', '2 godine', 'Postojeći istek', $old, 'Novi istek', $new, 'Platilac', 'Alfapro IT d.o.o.'];
+        $expected = ['alfapro.rs', 'Produženje', '2 godine', 'Postojeći istek', $old, 'Traženi novi istek', $new, 'Platilac', 'Alfapro IT d.o.o.'];
         $this->get(route('registration-requests.show', $request))
             ->assertOk()
             ->assertSeeInOrder([...$expected, 'Zahtev podnet'])
@@ -215,7 +215,7 @@ class RenewalSubmissionTest extends TestCase
         $this->actingAs($this->user('milica.markovic@domenix.test'))
             ->get(route('review-requests.show', $request))
             ->assertOk()
-            ->assertSeeInOrder([...$expected, 'Snimak „podneto“', 'Postojeći istek', $old, 'Novi istek', $new, 'Platilac', 'Alfapro IT d.o.o.']);
+            ->assertSeeInOrder([...$expected, 'Snimak „podneto“', 'Postojeći istek', $old, 'Traženi novi istek', $new, 'Platilac', 'Alfapro IT d.o.o.']);
     }
 
     #[TestWith(['dragan.djordjevic@stolarija.test'])]

@@ -208,7 +208,7 @@ class RequestReviewTest extends TestCase
         $this->assertOffered($offered, $this->submitted);
     }
 
-    public function test_renewal_may_be_rejected_but_not_marked_as_ready(): void
+    public function test_renewal_is_not_marked_as_ready(): void
     {
         $renewal = DomainRequest::factory()->renewal()->create([
             'customer_id' => $this->submitted->customer_id,
@@ -220,7 +220,7 @@ class RequestReviewTest extends TestCase
         ]);
 
         $this->get(route('review-requests.index'))->assertSeeInOrder(["#{$renewal->id}", 'alfapro.rs', 'Produženje']);
-        $this->assertOffered(['reject'], $renewal);
+        $this->assertOffered(['forward', 'reject'], $renewal);
         $this->act('mark-ready', $renewal)->assertSessionHasErrors(['request' => self::NOT_ALLOWED]);
         $this->assertSame('submitted', $renewal->fresh()->status);
     }

@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CorrectRequestRequest;
 use App\Http\Requests\RejectRequestRequest;
 use App\Models\DomainRequest;
+use App\Models\User;
 use App\Services\RegistrationProcessor;
+use App\Services\RenewalProcessor;
 use App\Services\RequestCorrector;
 use App\Services\RequestTransitioner;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +28,8 @@ class RequestReviewController extends Controller
     public function __construct(
         private readonly RequestTransitioner $transitioner,
         private readonly RequestCorrector $corrector,
-        private readonly RegistrationProcessor $processor,
+        private readonly RegistrationProcessor $registrations,
+        private readonly RenewalProcessor $renewals,
     ) {}
 
     public function index(Request $request): View
@@ -103,20 +106,48 @@ class RequestReviewController extends Controller
 
     public function forward(Request $request, DomainRequest $domainRequest): RedirectResponse
     {
-        $this->processor->forward($domainRequest, $request->user());
+        $processor = $domainRequest->type === 'renewal' ? $this->renewals : $this->registrations;
+        $processor->forward($domainRequest, $request->user());
 
         return $this->backToRequest($domainRequest, 'je prosleđen registru');
     }
 
     public function fetchOutcome(Request $request, DomainRequest $domainRequest): RedirectResponse
     {
-        $outcome = $this->processor->fetchOutcome($domainRequest, $request->user());
+        [$succeeded, $message] = $domainRequest->type === 'renewal'
+            ? $this->renewalOutcome($domainRequest, $request->user())
+            : $this->registrationOutcome($domainRequest, $request->user());
+
         $redirect = redirect()->route('review-requests.show', $domainRequest);
 
         // The page shows the reason of a failure.
-        return $outcome->registered
-            ? $redirect->with('success', "Domen {$domainRequest->fullName()} je registrovan.")
-            : $redirect->withErrors(['request' => "Registracija domena {$domainRequest->fullName()} nije uspela."]);
+        return $succeeded
+            ? $redirect->with('success', $message)
+            : $redirect->withErrors(['request' => $message]);
+    }
+
+    /**
+     * @return array{bool, string}
+     */
+    private function registrationOutcome(DomainRequest $domainRequest, User $operator): array
+    {
+        $registered = $this->registrations->fetchOutcome($domainRequest, $operator)->registered;
+        $name = $domainRequest->fullName();
+
+        return [$registered, $registered ? "Domen {$name} je registrovan." : "Registracija domena {$name} nije uspela."];
+    }
+
+    /**
+     * @return array{bool, string}
+     */
+    private function renewalOutcome(DomainRequest $domainRequest, User $operator): array
+    {
+        $renewed = $this->renewals->fetchOutcome($domainRequest, $operator)->renewed;
+        $domain = $domainRequest->domain()->sole();
+
+        return [$renewed, $renewed
+            ? "Domen {$domain->fullName()} je produžen do {$domain->expires_at->format('d.m.Y.')}"
+            : "Produženje domena {$domain->fullName()} nije uspelo."];
     }
 
     private function backToRequest(DomainRequest $domainRequest, string $outcome): RedirectResponse

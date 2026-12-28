@@ -129,14 +129,12 @@ class Domain extends Model
     }
 
     /**
-     * What the registrar was sent last.
+     * The contacts and name servers that the registrar was sent; renewals send neither.
      */
     public function lastSentSnapshot(): ?RequestSnapshot
     {
         return RequestSnapshot::where('kind', 'sent')
-            ->whereIn('domain_request_id', $this->requests()->select('id'))
-            ->latest('created_at')
-            ->latest('id')
+            ->where('domain_request_id', $this->registration_request_id)
             ->first();
     }
 

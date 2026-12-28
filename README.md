@@ -85,7 +85,8 @@ Podnet, Spreman za prosleđivanje, Odbijen i Registracija neuspešna.
 Simulirani registar:
 - nazivi `admin`, `alfa`, `registar`, `rnids`, `test` i `www` su rezervisani (`config/domenix.php`);
 - naziv koji počinje sa `fail-` daje neuspešnu registraciju;
-- svaki drugi dostupan naziv se uspešno registruje.
+- svaki drugi dostupan naziv se uspešno registruje;
+- produženje domena iz `locked_domains` (`config/domenix.php`, demo: `kafedunav.net`) ne uspeva, a ostala uspevaju.
 
 **Ove seedere ne pokretati na javnom serveru**, jer prave administratora sa poznatom lozinkom.
 
@@ -94,8 +95,9 @@ Simulirani registar:
 | Slučaj upotrebe | Uloga | Rute | Kontroler |
 |---|---|---|---|
 | UC1 Podnošenje zahteva za registraciju | klijent | `registration-requests.*` | `RegistrationRequestController` |
-| UC2 Pregled i odlučivanje o zahtevu | operater | `review-requests.index`, `show`, `edit`, `update`, `ready`, `return`, `reject` | `RequestReviewController` |
-| UC3 Prosleđivanje i ishod registracije | operater | `review-requests.forward`, `outcome` | `RequestReviewController` |
+| UC2 Pregled i odlučivanje o zahtevu | operater | `review-requests.index`, `show`, `edit`, `update`, `mark-ready`, `return-to-review`, `reject` | `RequestReviewController` |
+| UC3 Prosleđivanje i ishod registracije | operater | `review-requests.forward`, `fetch-outcome` | `RequestReviewController` |
+| UC4 Produženje registracije | klijent, operater | `domains.renew`, `domains.renew.store`; `review-requests.forward`, `fetch-outcome`, `reject` | `RenewalController`, `RequestReviewController` |
 
 CRUD resursi: korisnici (`UserController`, administrator), naručioci (`CustomerController`, administrator),
 ekstenzije (`DomainExtensionController`, operater), kontakti (`ContactController`, klijent i operater).
