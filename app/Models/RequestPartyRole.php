@@ -21,6 +21,16 @@ class RequestPartyRole extends Model
     ];
 
     /**
+     * Names of the given roles, e.g. "Registrant, Finansijski kontakt".
+     *
+     * @param  iterable<string>  $roles
+     */
+    public static function labels(iterable $roles): string
+    {
+        return collect($roles)->map(fn (string $role) => self::ROLE_LABELS[$role] ?? $role)->implode(', ');
+    }
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array

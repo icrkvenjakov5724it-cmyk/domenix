@@ -1,23 +1,31 @@
+{{-- $group: where the fields are nested in the form, e.g. "parties.5"; not set when the form is a single contact. --}}
 @php
-    $type = old('type', $contact?->type);
+    $group ??= null;
+    $key = fn (string $name) => $group ? "{$group}.{$name}" : $name;
+    $id = fn (string $name) => str_replace('.', '_', $key($name));
+    $inputName = fn (string $name) => $group ? preg_replace('/\.([^.]+)/', '[$1]', $key($name)) : $name;
+    $type = old($key('type'), $contact?->type);
     $text = fn (string $name, string $label, int $maxlength, string $requiredWhen = 'true', string $inputType = 'text', ?string $default = null) => [
         'name' => $name,
+        'key' => $key($name),
+        'id' => $id($name),
+        'inputName' => $inputName($name),
         'label' => $label,
         'maxlength' => $maxlength,
         // Alpine expression; the server renders the attribute only when it always applies.
         'requiredWhen' => $requiredWhen,
         'required' => $requiredWhen === 'true',
         'inputType' => $inputType,
-        'value' => old($name, $contact ? $contact->$name : $default),
+        'value' => old($key($name), $contact ? $contact->$name : $default),
     ];
 @endphp
 
 <div class="space-y-6" x-data="{ type: @js($type ?? '') }">
     <div>
-        <x-input-label for="type" value="Tip lica" />
+        <x-input-label :for="$id('type')" value="Tip lica" />
         <select
-            id="type"
-            name="type"
+            id="{{ $id('type') }}"
+            name="{{ $inputName('type') }}"
             x-model="type"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             required
@@ -28,7 +36,7 @@
                 <option value="{{ $value }}" @selected($type === $value)>{{ $label }}</option>
             @endforeach
         </select>
-        <x-input-error :messages="$errors->get('type')" class="mt-2" />
+        <x-input-error :messages="$errors->get($key('type'))" class="mt-2" />
         @include('contact._browser_error', ['name' => 'type'])
     </div>
 

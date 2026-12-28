@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Models\Contact;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -122,17 +124,6 @@ trait PreparesContactData
      */
     protected function contactAttributes(string $prefix = ''): array
     {
-        return [
-            "{$prefix}first_name" => 'Ime',
-            "{$prefix}last_name" => 'Prezime',
-            "{$prefix}company_name" => 'Naziv firme',
-            "{$prefix}registration_number" => 'Matični ili drugi identifikacioni broj',
-            "{$prefix}street" => 'Ulica i broj',
-            "{$prefix}city" => 'Grad',
-            "{$prefix}postal_code" => 'Poštanski broj',
-            "{$prefix}country" => 'Država',
-            "{$prefix}email" => 'E-adresa',
-            "{$prefix}phone" => 'Telefon',
-        ];
+        return Arr::prependKeysWith(Contact::FIELD_LABELS, $prefix);
     }
 }

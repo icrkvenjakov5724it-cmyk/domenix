@@ -2,6 +2,7 @@
     $cardClass = 'p-4 sm:p-8 bg-white shadow sm:rounded-lg';
     $canMarkReady = $domainRequest->canTransitionTo('ready');
     $canReturn = $domainRequest->canTransitionTo('submitted');
+    $canCorrect = $domainRequest->canBeCorrected();
     $canReject = $domainRequest->canTransitionTo('rejected');
 @endphp
 
@@ -46,7 +47,7 @@
                 </section>
             @endif
 
-            @if ($canMarkReady || $canReturn || $canReject)
+            @if ($canMarkReady || $canCorrect || $canReturn || $canReject)
                 <section class="{{ $cardClass }}">
                     <h3 class="text-lg font-medium text-gray-900">Radnje</h3>
 
@@ -55,6 +56,10 @@
                             @csrf
                             <x-primary-button>Spreman za prosleđivanje</x-primary-button>
                         </form>
+                    @endif
+
+                    @if ($canCorrect)
+                        <a href="{{ route('review-requests.edit', $domainRequest) }}" class="mt-4 inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">Ispravi podatke</a>
                     @endif
 
                     @if ($canReturn)

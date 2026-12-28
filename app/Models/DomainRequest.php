@@ -115,6 +115,14 @@ class DomainRequest extends Model
     }
 
     /**
+     * Contacts and name servers may be corrected until the review is finished; a renewal has neither.
+     */
+    public function canBeCorrected(): bool
+    {
+        return $this->type === 'registration' && $this->status === 'submitted';
+    }
+
+    /**
      * Load everything that the page of a single request shows.
      */
     public function loadDetails(): static

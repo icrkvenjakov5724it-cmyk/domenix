@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CorrectRequestRequest;
 use App\Http\Requests\RejectRequestRequest;
 use App\Models\DomainRequest;
+use App\Services\RequestCorrector;
 use App\Services\RequestTransitioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +22,10 @@ class RequestReviewController extends Controller
      */
     private const DEFAULT_STATUSES = ['submitted', 'ready'];
 
-    public function __construct(private readonly RequestTransitioner $transitioner) {}
+    public function __construct(
+        private readonly RequestTransitioner $transitioner,
+        private readonly RequestCorrector $corrector,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -46,6 +51,22 @@ class RequestReviewController extends Controller
             'domainRequest' => $domainRequest->loadDetails()->load('customer'),
             'snapshot' => $domainRequest->requestSnapshots()->where('kind', 'submitted')->first(),
         ]);
+    }
+
+    public function edit(DomainRequest $domainRequest): View
+    {
+        $this->corrector->ensureAllowed($domainRequest);
+
+        return view('review.edit', ['domainRequest' => $domainRequest->loadDetails()]);
+    }
+
+    public function update(CorrectRequestRequest $request, DomainRequest $domainRequest): RedirectResponse
+    {
+        $corrected = $this->corrector->correct($domainRequest, $request->user(), $request->validated());
+
+        return redirect()
+            ->route('review-requests.show', $domainRequest)
+            ->with('success', $corrected ? 'Podaci su ispravljeni.' : 'Nema izmena.');
     }
 
     public function markReady(Request $request, DomainRequest $domainRequest): RedirectResponse

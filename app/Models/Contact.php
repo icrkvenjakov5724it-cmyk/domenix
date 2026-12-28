@@ -36,6 +36,23 @@ class Contact extends Model
     ];
 
     /**
+     * Names of those fields shown to users.
+     */
+    public const FIELD_LABELS = [
+        'type' => 'Tip lica',
+        'first_name' => 'Ime',
+        'last_name' => 'Prezime',
+        'company_name' => 'Naziv firme',
+        'registration_number' => 'Matični ili drugi identifikacioni broj',
+        'street' => 'Ulica i broj',
+        'city' => 'Grad',
+        'postal_code' => 'Poštanski broj',
+        'country' => 'Država',
+        'email' => 'E-adresa',
+        'phone' => 'Telefon',
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array

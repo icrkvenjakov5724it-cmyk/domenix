@@ -38,6 +38,8 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{domainRequest}', 'show')->name('show');
+            Route::get('/{domainRequest}/edit', 'edit')->name('edit');
+            Route::put('/{domainRequest}', 'update')->name('update');
             Route::post('/{domainRequest}/mark-ready', 'markReady')->name('mark-ready');
             Route::post('/{domainRequest}/return-to-review', 'returnToReview')->name('return-to-review');
             Route::post('/{domainRequest}/reject', 'reject')->name('reject');
