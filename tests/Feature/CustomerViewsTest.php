@@ -94,17 +94,18 @@ class CustomerViewsTest extends TestCase
     {
         $urls = [
             'customers' => route('customers.index'),
+            'users' => route('users.index'),
             'extensions' => route('domain-extensions.index'),
             'contacts' => route('contacts.index'),
             'client requests' => route('registration-requests.index'),
             'all requests' => route('review-requests.index'),
         ];
         $visible = [
-            'admin' => ['customers' => 'Naručioci'],
+            'admin' => ['customers' => 'Naručioci', 'users' => 'Korisnici'],
             'operator' => ['all requests' => 'Zahtevi', 'extensions' => 'Ekstenzije', 'contacts' => 'Kontakti'],
             'client' => ['client requests' => 'Zahtevi', 'contacts' => 'Kontakti'],
         ];
-        $labels = ['Naručioci', 'Ekstenzije', 'Kontakti', 'Zahtevi'];
+        $labels = ['Naručioci', 'Korisnici', 'Ekstenzije', 'Kontakti', 'Zahtevi'];
 
         foreach ($visible as $role => $expected) {
             $response = $this->actingAs(User::factory()->create(['role' => $role]))->get(route('dashboard'));

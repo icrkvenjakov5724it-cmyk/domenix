@@ -77,6 +77,22 @@ class User extends Authenticatable
         return $this->belongsTo(Customer::class);
     }
 
+    /**
+     * Determine if the user submitted, processed or changed something that must keep their name.
+     */
+    public function hasHistory(): bool
+    {
+        return DomainRequest::where('submitted_by', $this->id)->exists()
+            || ProcessingLog::where('user_id', $this->id)->exists()
+            || Contact::where('updated_by', $this->id)->exists()
+            || Domain::where('deleted_from_registry_by', $this->id)->exists();
+    }
+
+    public function stateLabel(): string
+    {
+        return $this->is_active ? 'Aktivan' : 'Neaktivan';
+    }
+
     public function roleLabel(): string
     {
         return self::ROLE_LABELS[$this->role];

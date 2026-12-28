@@ -6,6 +6,7 @@ use App\Http\Controllers\DomainExtensionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RegistrationRequestController;
 use App\Http\Controllers\RequestReviewController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,7 @@ require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('customers', CustomerController::class);
+    Route::resource('users', UserController::class);
 });
 
 Route::middleware(['auth', 'role:operator'])->group(function () {
