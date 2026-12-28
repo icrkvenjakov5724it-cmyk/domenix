@@ -7,11 +7,13 @@
         ],
         'operator' => [
             'Zahtevi' => ['review-requests.index', 'review-requests.*'],
+            'Domeni' => ['review-domains.index', 'review-domains.*'],
             'Ekstenzije' => ['domain-extensions.index', 'domain-extensions.*'],
             'Kontakti' => ['contacts.index', 'contacts.*'],
         ],
         'client' => [
             'Zahtevi' => ['registration-requests.index', 'registration-requests.*'],
+            'Domeni' => ['domains.index', 'domains.*'],
             'Kontakti' => ['contacts.index', 'contacts.*'],
         ],
         default => [],
