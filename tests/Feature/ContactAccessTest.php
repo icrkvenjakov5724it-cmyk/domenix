@@ -160,7 +160,7 @@ class ContactAccessTest extends TestCase
             'city' => ['city', 'Grad', 100],
             'postal_code' => ['postal_code', 'Poštanski broj', 20],
             'country' => ['country', 'Država', 2],
-            'email' => ['email', 'E-adresa', 255],
+            'email' => ['email', 'E-mail', 255],
             'phone' => ['phone', 'Telefon', 30],
         ];
     }

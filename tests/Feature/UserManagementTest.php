@@ -63,8 +63,8 @@ class UserManagementTest extends TestCase
     }
 
     #[TestWith(['name', '', 'Unesite ime i prezime.'])]
-    #[TestWith(['email', 'nije-adresa', 'Unesite ispravnu e-adresu.'])]
-    #[TestWith(['email', 'ZAUZETA@primer.test', 'Nalog sa tom e-adresom već postoji.'])]
+    #[TestWith(['email', 'nije-adresa', 'Unesite ispravnu e-mail adresu.'])]
+    #[TestWith(['email', 'ZAUZETA@primer.test', 'Nalog sa tom e-mail adresom već postoji.'])]
     #[TestWith(['role', 'x', 'Izaberite ulogu.'])]
     #[TestWith(['customer_id', '', 'Izaberite naručioca.'])]
     #[TestWith(['customer_id', '999999', 'Izaberite naručioca.'])]

@@ -40,7 +40,7 @@
                         <thead class="bg-gray-50 text-left text-gray-500">
                             <tr>
                                 <th scope="col" class="px-6 py-3 font-medium">Ime</th>
-                                <th scope="col" class="px-6 py-3 font-medium">E-adresa</th>
+                                <th scope="col" class="px-6 py-3 font-medium">E-mail</th>
                                 <th scope="col" class="px-6 py-3 font-medium">Uloga</th>
                                 <th scope="col" class="px-6 py-3 font-medium">Naručilac</th>
                                 <th scope="col" class="px-6 py-3 font-medium">Stanje</th>

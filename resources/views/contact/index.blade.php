@@ -49,7 +49,7 @@
                                 @isset($customers)
                                     <th scope="col" class="px-6 py-3 font-medium">Naručilac</th>
                                 @endisset
-                                <th scope="col" class="px-6 py-3 font-medium">E-adresa</th>
+                                <th scope="col" class="px-6 py-3 font-medium">E-mail</th>
                                 <th scope="col" class="px-6 py-3 font-medium">Telefon</th>
                                 <th scope="col" class="px-6 py-3 font-medium">Grad</th>
                                 <th scope="col" class="px-6 py-3 font-medium text-right">Akcije</th>

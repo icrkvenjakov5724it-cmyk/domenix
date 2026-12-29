@@ -48,7 +48,7 @@ class Contact extends Model
         'city' => 'Grad',
         'postal_code' => 'Poštanski broj',
         'country' => 'Država',
-        'email' => 'E-adresa',
+        'email' => 'E-mail',
         'phone' => 'Telefon',
     ];
 

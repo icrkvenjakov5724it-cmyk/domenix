@@ -154,7 +154,7 @@ class ContactViewsTest extends TestCase
                 'type' => 'Izaberite tip lica.',
                 'first_name' => 'Polje „Ime“ je obavezno.',
                 'street' => 'Polje „Ulica i broj“ je obavezno.',
-                'email' => 'Unesite ispravnu e-adresu.',
+                'email' => 'Unesite ispravnu e-mail adresu.',
             ]);
     }
 

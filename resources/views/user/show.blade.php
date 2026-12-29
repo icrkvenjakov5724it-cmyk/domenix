@@ -1,7 +1,7 @@
 @php
     $details = [
         'Ime i prezime' => $user->name,
-        'E-adresa' => $user->email,
+        'E-mail' => $user->email,
         'Uloga' => $user->roleLabel(),
         'Naručilac' => $user->customer?->name ?? '—',
         'Stanje' => $user->stateLabel(),

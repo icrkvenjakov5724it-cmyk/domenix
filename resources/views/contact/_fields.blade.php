@@ -60,7 +60,7 @@
     </div>
 
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        @include('contact._field', $text('email', 'E-adresa', 255, inputType: 'email'))
+        @include('contact._field', $text('email', 'E-mail', 255, inputType: 'email'))
         @include('contact._field', $text('phone', 'Telefon', 30, inputType: 'tel'))
     </div>
 </div>
