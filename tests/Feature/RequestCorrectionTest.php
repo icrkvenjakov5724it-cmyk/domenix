@@ -81,7 +81,7 @@ class RequestCorrectionTest extends TestCase
 
         $expected = [
             'Istorija obrade', 'Podaci ispravljeni',
-            'Registrant, Finansijski kontakt', 'E-adresa: '.self::OLD_EMAIL.' → '.self::NEW_EMAIL,
+            'Registrant, Finansijski kontakt', 'E-mail: '.self::OLD_EMAIL.' → '.self::NEW_EMAIL,
             'DNS serveri: ns1.alfapro.rs, ns2.alfapro.rs → —',
         ];
 
@@ -136,7 +136,7 @@ class RequestCorrectionTest extends TestCase
 
     #[TestWith(['company_name', '', 'Za pravno lice naziv firme je obavezan.'])]
     #[TestWith(['registration_number', '', 'Za pravno lice matični ili drugi identifikacioni broj je obavezan.'])]
-    #[TestWith(['email', 'nije-adresa', 'Unesite ispravnu e-adresu.'])]
+    #[TestWith(['email', 'nije-adresa', 'Unesite ispravnu e-mail adresu.'])]
     #[TestWith(['first_name', '', 'Polje „Ime“ je obavezno.'])]
     #[TestWith(['type', 'x', 'Izaberite tip lica.'])]
     public function test_invalid_contact_data_is_rejected(string $field, string $value, string $message): void

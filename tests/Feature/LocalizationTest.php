@@ -28,10 +28,10 @@ class LocalizationTest extends TestCase
 
     public function test_login_page_and_failed_login_are_in_serbian(): void
     {
-        $this->get(route('login'))->assertSee(['E-adresa', 'Lozinka', 'Zapamti me', 'Zaboravili ste lozinku?', 'Prijava']);
+        $this->get(route('login'))->assertSee(['E-mail', 'Lozinka', 'Zapamti me', 'Zaboravili ste lozinku?', 'Prijava']);
 
         $this->post('/login', ['email' => 'nepoznat@example.com', 'password' => 'pogresna'])
-            ->assertSessionHasErrors(['email' => 'E-adresa ili lozinka nije ispravna.']);
+            ->assertSessionHasErrors(['email' => 'E-mail adresa ili lozinka nije ispravna.']);
     }
 
     public function test_profile_validation_is_in_serbian(): void
@@ -40,7 +40,7 @@ class LocalizationTest extends TestCase
             ->patch('/profile', ['name' => '', 'email' => 'nije-adresa'])
             ->assertSessionHasErrors([
                 'name' => 'Polje „Ime i prezime“ je obavezno.',
-                'email' => 'Polje „E-adresa“ mora da bude ispravna e-adresa.',
+                'email' => 'Polje „E-mail“ mora da bude ispravna e-mail adresa.',
             ]);
     }
 

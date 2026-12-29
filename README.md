@@ -70,7 +70,7 @@ Provera: `php -m`. Ako proširenje nedostaje, ukloni `;` ispred reda `extension=
 
 Lozinka za sve naloge je `password`. Podaci su izmišljeni.
 
-| E-adresa | Uloga | Naručilac |
+| E-mail | Uloga | Naručilac |
 |---|---|---|
 | `admin@domenix.test` | administrator | — |
 | `marija.petrovic@alfapro.test` | klijent | Alfapro IT d.o.o. |

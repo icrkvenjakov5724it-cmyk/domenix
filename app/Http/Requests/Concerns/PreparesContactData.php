@@ -81,7 +81,7 @@ trait PreparesContactData
             'required' => 'Polje „:attribute“ je obavezno.',
             'max' => 'Polje „:attribute“ može da ima najviše :max znakova.',
             'string' => 'Polje „:attribute“ mora da bude tekst.',
-            'email' => 'Unesite ispravnu e-adresu.',
+            'email' => 'Unesite ispravnu e-mail adresu.',
         ];
     }
 

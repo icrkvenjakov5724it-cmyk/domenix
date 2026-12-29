@@ -11,7 +11,7 @@
 </div>
 
 <div>
-    <x-input-label for="email" value="E-adresa" />
+    <x-input-label for="email" value="E-mail" />
     <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user?->email)" maxlength="255" autocomplete="off" required />
     <x-input-error :messages="$errors->get('email')" class="mt-2" />
 </div>

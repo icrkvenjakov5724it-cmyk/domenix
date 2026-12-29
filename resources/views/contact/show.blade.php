@@ -12,7 +12,7 @@
         'Ulica i broj' => $contact->street,
         'Poštanski broj i grad' => $contact->postal_code.' '.$contact->city,
         'Država' => $contact->country,
-        'E-adresa' => $contact->email,
+        'E-mail' => $contact->email,
         'Telefon' => $contact->phone,
         'Poslednja izmena' => collect([$contact->updated_at?->format('d.m.Y.'), $contact->updatedBy?->name])->filter()->implode(', '),
         'Korišćen u zahtevima' => $requestsCount,
