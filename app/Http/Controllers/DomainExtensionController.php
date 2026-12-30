@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DomainExtensionStoreRequest;
 use App\Http\Requests\DomainExtensionUpdateRequest;
 use App\Models\DomainExtension;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,6 +18,13 @@ class DomainExtensionController extends Controller
 
         return view('domainExtension.index', [
             'domainExtensions' => $domainExtensions,
+        ]);
+    }
+
+    public function count(): JsonResponse
+    {
+        return response()->json([
+            'count' => DomainExtension::where('is_active', true)->count(),
         ]);
     }
 

@@ -111,6 +111,15 @@ class CheckAvailabilityTest extends TestCase
             ]);
     }
 
+    public function test_domenix_is_reserved(): void
+    {
+        $this->check('domenix', 'rs')
+            ->assertJson([
+                'available' => false,
+                'message' => "Domen domenix.rs nije dostupan za registraciju.\nNaziv je rezervisan.",
+            ]);
+    }
+
     public function test_only_clients_may_check_availability(): void
     {
         foreach (['milica.markovic@domenix.test', 'admin@domenix.test'] as $email) {
