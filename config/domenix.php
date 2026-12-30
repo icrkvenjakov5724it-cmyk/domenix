@@ -20,6 +20,7 @@ return [
         'www',
         // For scenario A2 of the prototype (the requested name is not available).
         'alfa',
+        'domenix',
     ],
 
     /*
